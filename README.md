@@ -31,7 +31,33 @@ La réservation conservatrice par tentative utilise les octets du texte + marge 
 
 Xingchi est un fournisseur tiers : le token et les documents live lui sont transmis. Le TOML fourni est une configuration de client, pas un fichier directement lu par cette application Python. `wire_api=responses` correspond à l'API déjà utilisée ; `review_model`, `web_search`, les fonctions image et les permissions sandbox ne sont pas nécessaires à l'extraction et ne sont pas activés implicitement. Le catalogue `/models` peut vérifier l'authentification et la présence d'un modèle, mais pas garantir son accès en génération ni ses prix.
 
-**État vérifié le 9 décembre 2026.** `GET /models` répond 200 avec `gpt-6.1-sol`, mais `POST /responses` répond `403 client_not_allowed` : ce proxy n'autorise que des clients de programmation identifiés (Codex, Claude Code, Cursor…) et refuse explicitement les scripts, le SDK direct et les clients tiers. Un appel n'aboutit qu'en usurpant un User-Agent de CLI, ce que ce prototype ne fait pas. **Le mode live n'est donc pas exploitable avec ce fournisseur** ; il reste implémenté et testé hors ligne pour un endpoint qui accepterait un client SDK. Toutes les mesures publiées viennent de l'extraction locale déterministe.
+**État vérifié le 9 décembre 2026 (fournisseur Xingchi).** `GET /models` répond 200 avec `gpt-6.1-sol`, mais `POST /responses` répond `403 client_not_allowed` : ce proxy n'autorise que des clients de programmation identifiés (Codex, Claude Code, Cursor…) et refuse explicitement les scripts, le SDK direct et les clients tiers. Un appel n'aboutit qu'en usurpant un User-Agent de CLI, ce que ce prototype ne fait pas. **Ce fournisseur n'est donc pas exploitable ici** ; toutes les mesures publiées viennent de l'extraction locale déterministe.
+
+### Fournisseurs gratuits (transport `chat`)
+
+Le mode live supporte deux transports. `LLM_TRANSPORT=responses` utilise l'API Responses ; `LLM_TRANSPORT=chat` utilise `/chat/completions` avec sortie JSON stricte (`json_schema`, `strict: true`). Les offres gratuites qui exposent une API compatible OpenAI passent par `chat` :
+
+| Fournisseur | `LLM_BASE_URL` | Exemple de modèle | Gratuité |
+| --- | --- | --- | --- |
+| Google AI Studio | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` | Quota gratuit quotidien |
+| Groq | `https://api.groq.com/openai/v1` | `openai/gpt-oss-20b` | Quota gratuit, sortie structurée stricte |
+| OpenRouter | `https://openrouter.ai/api/v1` | modèles `:free` | Selon l'offre du modèle |
+
+Configuration minimale (Gemini, clé créée sur `aistudio.google.com/apikey`) :
+
+```sh
+LLM_TRANSPORT=chat
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+LLM_MODEL=gemini-2.5-flash
+LLM_API_KEY=<clé locale, jamais commitée>
+API_INPUT_USD_PER_MILLION=0.000001
+API_OUTPUT_USD_PER_MILLION=0.000001
+API_BUDGET_USD=0.01
+```
+
+Les tarifs doivent être strictement positifs pour que le garde-fou de budget s'active ; sur une offre gratuite, mettre une valeur nominale et garder `API_BUDGET_USD` petit. Ce budget borne le nombre d'appels du processus, il ne lit pas la facturation du compte.
+
+Deux limites à connaître : `chat` dépend du support `json_schema` strict du fournisseur (Groq le garantit sur `gpt-oss-20b`/`120b` ; Gemini l'accepte en mode compatible), et une réponse non conforme est rejetée comme `api_invalid_output` puis orientée en revue humaine — jamais acceptée en silence. Le transport `chat` est couvert par des tests hors ligne et par un test contre un serveur HTTP local ; aucun appel payant n'est effectué par la suite de tests.
 
 ```sh
 python -m scripts.live_smoke

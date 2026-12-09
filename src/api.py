@@ -41,6 +41,10 @@ class APIConfig:
     reasoning_effort: str = "none"
     base_url: str = "https://api.openai.com/v1"
     actor_authorization: str | None = None
+    # "responses" is the OpenAI Responses API; "chat" is the plain
+    # /chat/completions transport used by free OpenAI-compatible providers
+    # (Gemini AI Studio, Groq) that do not implement /responses.
+    transport: str = "responses"
 
     @classmethod
     def from_env(cls):
@@ -60,6 +64,9 @@ class APIConfig:
             effort = os.getenv("API_REASONING_EFFORT", "none")
             if effort not in {"none", "low", "medium", "high"}:
                 raise ValueError()
+            transport = os.getenv("LLM_TRANSPORT", "responses").strip().lower()
+            if transport not in {"responses", "chat"}:
+                raise ValueError()
             base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
             endpoint = urlsplit(base_url)
             actor = os.getenv("LLM_ACTOR_AUTHORIZATION") or None
@@ -68,9 +75,24 @@ class APIConfig:
                     or actor is not None and any(c in actor for c in "\r\n")):
                 raise ValueError()
             return cls(key, model, budget, in_rate, out_rate, timeout, retries, max_output, effort,
-                       base_url, actor)
+                       base_url, actor, transport)
         except (KeyError, ValueError, InvalidOperation) as exc:
             raise APIError("api_configuration_invalid") from exc
+
+
+_DOCUMENT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "amount_eur": {"type": ["string", "null"]},
+        "amount_quote": {"type": ["string", "null"]},
+        "estimate_date": {"type": ["string", "null"]},
+        "date_quote": {"type": ["string", "null"]},
+        "zone": {"type": ["string", "null"]},
+        "zone_quote": {"type": ["string", "null"]},
+    },
+    "required": ["amount_eur", "amount_quote", "estimate_date", "date_quote", "zone", "zone_quote"],
+    "additionalProperties": False,
+}
 
 
 class ResponsesExtractor:
@@ -110,6 +132,43 @@ class ResponsesExtractor:
                       "mode": "live", "estimated_cost_usd": str(reserve),
                       "cost_basis": "reserved_upper_estimate", "status": "failed"}
             try:
+                if self.config.transport == "chat":
+                    response = self.client.chat.completions.create(
+                        model=self.config.model,
+                        messages=[{"role": "system", "content": instructions},
+                                  {"role": "user", "content": text}],
+                        response_format={"type": "json_schema", "json_schema": {
+                            "name": "DocumentFields",
+                            "strict": True,
+                            "schema": _DOCUMENT_SCHEMA,
+                        }},
+                        max_tokens=self.config.max_output,
+                    )
+                    usage = response.usage
+                    if usage is not None:
+                        actual = self._cost(usage.prompt_tokens, usage.completion_tokens)
+                        with self.lock:
+                            self.spent += actual - reserve
+                        record.update(input_tokens=usage.prompt_tokens,
+                                      output_tokens=usage.completion_tokens,
+                                      estimated_cost_usd=str(actual), cost_basis="returned_usage")
+                    record["returned_model"] = response.model
+                    if not response.choices:
+                        raise APIError("api_invalid_output")
+                    choice = response.choices[0]
+                    if getattr(choice.message, "refusal", None):
+                        raise APIError("api_refusal")
+                    content = choice.message.content
+                    if not content:
+                        raise APIError("api_invalid_output")
+                    try:
+                        parsed = DocumentFields.model_validate_json(content)
+                    except ValidationError:
+                        raise APIError("api_invalid_output") from None
+                    record["status"] = "completed"
+                    record["elapsed_seconds"] = time.perf_counter() - start
+                    records.append(record)
+                    return parsed, records
                 response = self.client.responses.parse(
                     model=self.config.model, instructions=instructions,
                     input=[{"role": "user", "content": text}],

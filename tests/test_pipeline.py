@@ -179,6 +179,75 @@ def test_live_success_usage_and_untrusted_document_boundary():
     assert client.spent == Decimal("0.00016")
 
 
+class FakeCompletions:
+    """Mimics the /chat/completions shape used by free OpenAI-compatible providers."""
+
+    def __init__(self, payloads):
+        self.payloads = iter(payloads)
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        payload = next(self.payloads)
+        if isinstance(payload, Exception):
+            raise payload
+        content = payload
+        message = SimpleNamespace(content=content, refusal=None)
+        usage = SimpleNamespace(prompt_tokens=100, completion_tokens=30)
+        return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage,
+                               model="test-chat-model")
+
+
+def chat_api(payloads, budget="1", retries=0):
+    completions = FakeCompletions(payloads)
+    client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    return ResponsesExtractor(
+        APIConfig("test-not-secret", "test-model", Decimal(budget), Decimal("1"), Decimal("2"),
+                  retries=retries, transport="chat"),
+        client,
+    )
+
+
+def test_chat_transport_parses_structured_json_and_reports_usage():
+    payload = valid_fields().model_dump_json()
+    client = chat_api([payload])
+    result = run_claim(claim(), "live", api=client)
+    assert result.decision.eligible_amount_eur == Decimal("1550")
+    assert result.usage[0]["returned_model"] == "test-chat-model"
+    assert result.usage[0]["cost_basis"] == "returned_usage"
+    call = client.client.chat.completions.calls[0]
+    assert call["response_format"]["json_schema"]["strict"] is True
+    assert call["response_format"]["json_schema"]["name"] == "DocumentFields"
+    assert call["messages"][0]["role"] == "system"
+    assert "untrusted" in call["messages"][0]["content"]
+
+
+@pytest.mark.parametrize("payload,code", [
+    ("not json", "api_invalid_output"),
+    ('{"amount_eur": "1850"}', "api_invalid_output"),
+    ('{"amount_eur": 1850, "amount_quote": null, "estimate_date": null, "date_quote": null, "zone": null, "zone_quote": null}', "api_invalid_output"),
+])
+def test_chat_transport_rejects_malformed_output(payload, code):
+    result = run_claim(claim(), "live", api=chat_api([payload]))
+    assert result.decision.route == "human_review"
+    assert any(i.code == code for i in result.issues)
+
+
+def test_chat_transport_is_selected_from_env(monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "k")
+    monkeypatch.setenv("LLM_MODEL", "m")
+    monkeypatch.setenv("API_BUDGET_USD", "1")
+    monkeypatch.setenv("API_INPUT_USD_PER_MILLION", "1")
+    monkeypatch.setenv("API_OUTPUT_USD_PER_MILLION", "2")
+    monkeypatch.setenv("LLM_TRANSPORT", "chat")
+    monkeypatch.setenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai")
+    assert APIConfig.from_env().transport == "chat"
+    monkeypatch.setenv("LLM_TRANSPORT", "smtp")
+    with pytest.raises(APIError) as error:
+        APIConfig.from_env()
+    assert error.value.code == "api_configuration_invalid"
+
+
 @pytest.mark.parametrize("event,code", [(response(status="incomplete"), "api_incomplete_output"),
     (response(refusal=True), "api_refusal"), (response(), "api_invalid_output")])
 def test_invalid_api_outputs_route_to_review(event, code):
