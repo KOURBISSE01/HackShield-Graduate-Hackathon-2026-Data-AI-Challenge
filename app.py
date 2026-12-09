@@ -139,34 +139,38 @@ def _show_result(result: RunResult) -> None:
         "Eligible amount (EUR)",
         "Not established" if decision.eligible_amount_eur is None else f"{decision.eligible_amount_eur:.2f}",
     )
-    st.caption("Fraud scores are heuristic signals, not calibrated probabilities or findings of fraud.")
-    st.text(f"Fraud assessment: {decision.assessment_status} | decision confidence: {decision.confidence:.2f}")
-    st.text(f"Human review required: {'yes' if decision.needs_human_review else 'no'}")
-    st.text(decision.explanation)
-    _lines("Risk signals", decision.fraud_signals, "No supported risk signals reported.")
-    _lines("Blockers", decision.blockers, "No decision blockers reported.")
-    _lines("Next evidence requests", decision.evidence_requests, "No further evidence requested.")
-    st.subheader("Evidence and source references")
-    _lines("Evidence citations", decision.cited_evidence_ids, "No evidence citations returned.")
-    for evidence in result.store.evidences:
-        with st.expander(f"Evidence {evidence.evidence_id}"):
-            st.text(f"Source type: {evidence.source_type}")
-            st.text(f"Source reference: {evidence.source_ref}")
-            st.text(evidence.claim)
-            st.text(f"Extraction confidence: {evidence.confidence:.2f}")
-            st.json(evidence.attributes)
-    st.subheader("Policy clause citations")
-    clause_texts = _clause_texts()
-    if not decision.cited_clauses:
-        st.caption("No policy clause citations returned.")
-    for clause in decision.cited_clauses:
-        with st.expander(f"Clause {clause}"):
-            st.caption(decision.clause_sources.get(clause, "source not recorded"))
-            st.text(clause_texts.get(clause, "Clause text unavailable."))
-    if decision.policy_source_ref:
-        st.caption(f"Policy facts source: {decision.policy_source_ref}")
+    st.caption(f"Revision {result.revision} · {result.mode} extraction · {result.elapsed_seconds:.2f} s · "
+               f"Confidence {decision.confidence:.2f} · Human review {'required' if decision.needs_human_review else 'not required'}")
+    st.markdown(f"**Decision rationale**  \n{decision.explanation}")
+    with st.expander("Risk signals, blockers and requested evidence", expanded=bool(decision.blockers)):
+        detail_cols = st.columns(3)
+        with detail_cols[0]:
+            _lines("Risk signals", decision.fraud_signals, "No supported risk signals.")
+        with detail_cols[1]:
+            _lines("Blockers", decision.blockers, "No decision blockers.")
+        with detail_cols[2]:
+            _lines("Evidence requested", decision.evidence_requests, "No further evidence requested.")
+    with st.expander("Evidence and source references"):
+        _lines("Evidence citations", decision.cited_evidence_ids, "No evidence citations returned.")
+        for evidence in result.store.evidences:
+            with st.expander(f"Evidence {evidence.evidence_id}"):
+                st.text(f"Source type: {evidence.source_type}")
+                st.text(f"Source reference: {evidence.source_ref}")
+                st.text(evidence.claim)
+                st.text(f"Extraction confidence: {evidence.confidence:.2f}")
+                st.json(evidence.attributes)
+    with st.expander("Policy clause citations"):
+        clause_texts = _clause_texts()
+        if not decision.cited_clauses:
+            st.caption("No policy clause citations returned.")
+        for clause in decision.cited_clauses:
+            with st.expander(f"Clause {clause}"):
+                st.caption(decision.clause_sources.get(clause, "source not recorded"))
+                st.text(clause_texts.get(clause, "Clause text unavailable."))
+        if decision.policy_source_ref:
+            st.caption(f"Policy facts source: {decision.policy_source_ref}")
     if decision.conditions:
-        with st.expander(f"Condition audit trail ({len(decision.conditions)})"):
+        with st.expander(f"Condition audit trail · {len(decision.conditions)}"):
             st.dataframe(
                 [
                     {"condition": c.condition_id, "clause": c.clause_id or "—",
@@ -175,106 +179,128 @@ def _show_result(result: RunResult) -> None:
                 ],
                 hide_index=True, width="stretch",
             )
-    st.subheader("Consistency and extraction issues")
-    st.text(f"Consistency: {result.store.consistency.status}")
-    for issue in result.store.consistency.issues:
-        st.text(issue)
-    for issue in result.issues:
-        st.text(f"{'Blocking' if issue.blocking else 'Advisory'} [{issue.code}]: {issue.message} | source: {issue.source_ref}")
-    if not result.issues:
-        st.caption("No pipeline issues reported.")
+    with st.expander("Consistency and extraction issues"):
+        st.text(f"Consistency: {result.store.consistency.status}")
+        for issue in result.store.consistency.issues:
+            st.text(issue)
+        for issue in result.issues:
+            st.text(f"{'Blocking' if issue.blocking else 'Advisory'} [{issue.code}]: {issue.message} | source: {issue.source_ref}")
+        if not result.issues:
+            st.caption("No pipeline issues reported.")
     with st.expander("Extraction usage / provenance"):
         st.json({"mode": result.mode, "usage": result.usage})
-    st.subheader("Downloads")
-    st.download_button(
-        "Download result JSON", st.session_state.vc_download_json,
-        file_name=f"assessment-revision-{result.revision}.json", mime="application/json",
-        key="download_json",
-    )
-    st.download_button(
-        "Download templated letter", st.session_state.vc_download_letter,
-        file_name=f"letter-revision-{result.revision}.txt", mime="text/plain",
-        key="download_letter",
-    )
-    with st.expander("Templated letter preview"):
-        st.text(st.session_state.vc_download_letter)
+    with st.expander("Downloads and letter preview"):
+        download_cols = st.columns(2)
+        download_cols[0].download_button(
+            "Download result JSON", st.session_state.vc_download_json,
+            file_name=f"assessment-revision-{result.revision}.json", mime="application/json",
+            key="download_json", width="stretch",
+        )
+        download_cols[1].download_button(
+            "Download templated letter", st.session_state.vc_download_letter,
+            file_name=f"letter-revision-{result.revision}.txt", mime="text/plain",
+            key="download_letter", width="stretch",
+        )
+        with st.expander("Templated letter preview"):
+            st.text(st.session_state.vc_download_letter)
 
 
 def main() -> None:
     st.set_page_config(page_title="VeriClaim · synthetic claim review", layout="wide")
-    # Inject cohesive CSS system
     st.markdown("""
     <style>
-        /* Status banners - semantic colors */
-        .banner {
-            border-radius: 4px;
-            padding: 10px 14px;
-            margin: 4px 0 12px 0;
-            font-weight: 500;
+        :root {
+            --vc-ink: #14283f;
+            --vc-muted: #60758c;
+            --vc-border: #dce5ee;
+            --vc-accent: #176b87;
+            --vc-surface: #ffffff;
+            --vc-page: #f4f7fb;
+            --vc-success: #177245;
+            --vc-success-bg: #eef8f2;
+            --vc-warning: #92520c;
+            --vc-warning-bg: #fff7e9;
+            --vc-danger: #a7353a;
+            --vc-danger-bg: #fff1f1;
         }
-        .banner-success {
-            border-left: 4px solid #15803d;
-            background: #f0fdf4;
-            color: #15803d;
+        [data-testid="stAppViewContainer"] { background: var(--vc-page); }
+        [data-testid="stHeader"] { background: transparent; }
+        .main .block-container { max-width: 1240px; padding: 2rem 2rem 4rem; }
+        h1, h2, h3 { color: var(--vc-ink); letter-spacing: -0.025em; }
+        p, label, [data-testid="stMarkdownContainer"] { color: var(--vc-ink); }
+        .vc-brand {
+            display: flex; align-items: center; gap: 16px;
+            padding: 24px 28px; margin: 0 0 22px;
+            background: linear-gradient(120deg, #102b46 0%, #174d68 68%, #176b87 100%);
+            border: 1px solid #244e68; border-radius: 18px;
+            box-shadow: 0 12px 30px rgba(20, 40, 63, .12);
+            color: #fff;
         }
-        .banner-warning {
-            border-left: 4px solid #b45309;
-            background: #fffbeb;
-            color: #b45309;
+        .vc-brand-mark {
+            display: grid; place-items: center; flex: 0 0 48px; height: 48px;
+            border-radius: 14px; background: rgba(255,255,255,.13);
+            color: #fff; font-size: 24px; font-weight: 750;
         }
-        .banner-error {
-            border-left: 4px solid #b91c1c;
-            background: #fef2f2;
-            color: #b91c1c;
+        .vc-brand-copy { flex: 1; }
+        .vc-eyebrow { margin: 0 0 4px; color: #b8dce8 !important; font-size: 11px;
+            font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+        .vc-brand h1 { margin: 0; color: #fff; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; }
+        .vc-brand-subtitle { margin: 6px 0 0; color: #d7e8ef !important; font-size: 14px; }
+        .vc-badge { padding: 8px 12px; border: 1px solid rgba(255,255,255,.25);
+            border-radius: 999px; color: #e6f5f8; font-size: 12px; font-weight: 650; white-space: nowrap; }
+        .vc-section-label { color: var(--vc-accent) !important; font-size: 11px;
+            font-weight: 750; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 4px; }
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            border-color: var(--vc-border); border-radius: 14px; background: var(--vc-surface);
+            box-shadow: 0 2px 8px rgba(20,40,63,.035);
         }
-        
-        /* Source links */
-        .source-link {
-            color: #0366d6;
-            text-decoration: none;
-            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
-            font-size: 0.9em;
-        }
-        .source-link:hover {
-            text-decoration: underline;
-        }
-        
-        /* Clause expanders */
-        .stExpander {
-            border: 1px solid #d0d7de;
-            border-radius: 6px;
-        }
-        
-        /* Evidence cards */
-        .evidence-card {
-            background: #f6f8fa;
-            border-left: 3px solid #0366d6;
-            padding: 12px;
-            border-radius: 4px;
-            margin: 8px 0;
-        }
-        
-        /* Tables */
-        .stDataFrame {
-            border-radius: 6px;
-            overflow: hidden;
-        }
-        
-        /* Metrics */
-        [data-testid="stMetricValue"] {
-            font-size: 1.5rem;
-            font-weight: 600;
+        [data-testid="stMetric"] { padding: 14px 16px; background: #f8fafc;
+            border: 1px solid var(--vc-border); border-radius: 12px; }
+        [data-testid="stMetricLabel"] { color: var(--vc-muted); font-size: 12px; font-weight: 650; }
+        [data-testid="stMetricValue"] { color: var(--vc-ink); font-size: clamp(19px, 2vw, 27px); font-weight: 720; }
+        .banner { border-radius: 10px; padding: 13px 16px; margin: 8px 0 16px;
+            font-weight: 600; border: 1px solid transparent; }
+        .banner-success { border-left: 4px solid var(--vc-success); background: var(--vc-success-bg); color: var(--vc-success); }
+        .banner-warning { border-left: 4px solid var(--vc-warning); background: var(--vc-warning-bg); color: var(--vc-warning); }
+        .banner-error { border-left: 4px solid var(--vc-danger); background: var(--vc-danger-bg); color: var(--vc-danger); }
+        [data-testid="stExpander"] { border: 1px solid var(--vc-border); border-radius: 10px; background: #fff; }
+        [data-testid="stDataFrame"] { border: 1px solid var(--vc-border); border-radius: 10px; overflow: hidden; }
+        [data-testid="stFileUploader"] section { border-radius: 12px; }
+        .source-link { color: var(--vc-accent); text-decoration: none;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+        .source-link:hover { text-decoration: underline; }
+        .stButton > button[kind="primary"] { border-radius: 10px; font-weight: 700; min-height: 44px; }
+        div[data-testid="stRadio"] > label { color: var(--vc-muted); font-size: 13px; font-weight: 650; }
+        @media (max-width: 700px) {
+            .main .block-container { padding: 1rem 1rem 3rem; }
+            .vc-brand { padding: 18px; gap: 12px; border-radius: 14px; }
+            .vc-badge { display: none; }
+            [data-testid="stMetric"] { padding: 10px; }
         }
     </style>
     """, unsafe_allow_html=True)
-    
 
-    st.title("VeriClaim · evidence-led claim review")
-    st.info("Synthetic demonstration data only. Local extraction is deterministic, not live GPT or image recognition. Live mode is a separate, explicitly configured API path.")
-    source = st.radio("Claim input", ["Synthetic fixture", "Upload claim JSON"], key="claim_source")
-    mode = st.radio("Extraction mode", ["local", "live"], key="extraction_mode",
-                    help="local: deterministic native-text parsing, no network. "
-                         "live: OpenAI-compatible Responses API, billed, requires server-side configuration.")
+    st.markdown("""
+    <header class="vc-brand">
+      <div class="vc-brand-mark" aria-hidden="true">V</div>
+      <div class="vc-brand-copy">
+        <p class="vc-eyebrow">Alpha Tech · claims intelligence</p>
+        <h1>VeriClaim</h1>
+        <p class="vc-brand-subtitle">Evidence-led review for clear, traceable claim decisions.</p>
+      </div>
+      <div class="vc-badge">SYNTHETIC DEMO</div>
+    </header>
+    """, unsafe_allow_html=True)
+
+    with st.container(border=True):
+        st.markdown('<p class="vc-section-label">01 · Review setup</p>', unsafe_allow_html=True)
+        source_col, mode_col = st.columns(2)
+        source = source_col.radio("Claim input", ["Synthetic fixture", "Upload claim JSON"],
+                                  key="claim_source", horizontal=True)
+        mode = mode_col.radio("Extraction mode", ["local", "live"], key="extraction_mode",
+                              horizontal=True,
+                              help="local: deterministic native-text parsing, no network. "
+                                   "live: OpenAI-compatible API extraction, may incur cost.")
     live_ready = bool(os.environ.get("LLM_API_KEY") and os.environ.get("LLM_MODEL"))
     if mode == "live":
         st.caption("Live mode requires server-side LLM_API_KEY and LLM_MODEL plus API_BUDGET_USD, API_INPUT_USD_PER_MILLION and API_OUTPUT_USD_PER_MILLION. No key is entered or displayed here. Live calls may incur cost; no silent local fallback is used.")
@@ -332,10 +358,13 @@ def main() -> None:
 
     claim = st.session_state.vc_claim
     if claim is not None:
-        _show_claim(claim)
+        with st.container(border=True):
+            st.markdown('<p class="vc-section-label">02 · Claim file</p>', unsafe_allow_html=True)
+            _show_claim(claim)
     previous = st.session_state.vc_result
     can_run = claim is not None and (mode != "live" or live_ready)
-    if st.button("Run assessment", key="run_assessment", disabled=not can_run or previous is not None):
+    if st.button("Run assessment", key="run_assessment", type="primary", width="stretch",
+                 disabled=not can_run or previous is not None):
         _assess(claim, mode, previous=None)
 
     # Outcome first: the decision is what the reviewer came for.
@@ -343,7 +372,9 @@ def main() -> None:
         st.error(f"Attempt failed; no fallback assessment was produced. {st.session_state.vc_error}")
     result = st.session_state.vc_result
     if result is not None:
-        _show_result(result)
+        with st.container(border=True):
+            st.markdown('<p class="vc-section-label">03 · Decision</p>', unsafe_allow_html=True)
+            _show_result(result)
 
     # Reassessment can also rerun unchanged evidence; additions and replacements
     # are applied only on this explicit button press, never during widget reruns.

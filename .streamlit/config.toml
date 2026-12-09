@@ -1,9 +1,9 @@
 [theme]
 # VeriClaim brand colors
-primaryColor = "#0366d6"           # Interactive elements, links
-backgroundColor = "#ffffff"         # Main background
-secondaryBackgroundColor = "#f6f8fa"  # Sidebar, code blocks
-textColor = "#24292e"              # Body text
+primaryColor = "#176b87"           # Interactive elements, links
+backgroundColor = "#f4f7fb"         # Main background
+secondaryBackgroundColor = "#ffffff"  # Cards, sidebar
+textColor = "#14283f"              # Body text
 font = "sans serif"
 
 [server]

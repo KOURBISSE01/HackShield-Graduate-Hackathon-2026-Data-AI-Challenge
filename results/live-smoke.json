@@ -48,61 +48,213 @@
             "deductible_eur": "/deductible_eur"
           }
         }
+      },
+      {
+        "evidence_id": "ev-document-92a028d4da969c13fe7f24b2",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#L4-L6",
+        "claim": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": "1850",
+          "estimate_date": "2026-11-18",
+          "zone": "aile avant gauche et portiere avant gauche",
+          "document_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "replaces": null,
+          "source_quotes": {
+            "amount_eur": "Montant total TTC: 1850 EUR",
+            "estimate_date": "Date du devis: 2026-11-18",
+            "zone": "Zone: aile avant gauche et portiere avant gauche"
+          }
+        }
       }
     ],
     "fraud": {
       "score": 0.0,
       "signals": [],
-      "assessment_status": "incomplete"
+      "status": "complete"
     },
     "consistency": {
-      "status": "ambiguous",
-      "issues": [
-        "Relevant evidence is incomplete or low confidence; zero signals does not establish low risk."
-      ]
+      "status": "consistent",
+      "issues": []
+    },
+    "sources": {
+      "synthetic-dataset/claims.json#/0": "{\"attachments\":[\"../sample-claim/damage-left-side.svg\",\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-001\",\"estimated_amount_eur\":1850,\"incident\":{\"date\":\"2026-11-17\",\"description\":\"Lateral impact while parking.\",\"type\":\"collision\"},\"policy_id\":\"POL-SYN-AUTO-001\",\"reported_by\":\"policyholder\"}",
+      "synthetic-dataset/policies.json#/0": "{\"coverage\":[\"collision_damage\",\"theft\",\"glass\"],\"deductible_eur\":300,\"effective_from\":\"2026-01-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-001\",\"product\":\"auto-premium\"}",
+      "repair-estimate.txt#L4-L6": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche"
     }
   },
   "decision": {
     "claim_id": "CLM-SYN-001",
-    "coverage_decision": "undetermined",
-    "route": "human_review",
+    "coverage": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
     "fraud_score": 0.0,
-    "fraud_assessment_status": "incomplete",
+    "assessment_status": "complete",
     "fraud_signals": [],
-    "eligible_amount_eur": null,
-    "evidence_citations": [
+    "confidence": 1.0,
+    "citations": [
       "ev-form-incident",
-      "ev-policy-facts"
-    ],
-    "clause_citations": [
+      "ev-policy-facts",
+      "ev-document-92a028d4da969c13fe7f24b2",
       "C-01",
-      "C-03"
+      "C-05"
     ],
-    "confidence": 0.7,
-    "explanation": "Extraction/intake issue api_configuration_invalid: Live extraction configuration is unavailable\nRepair estimate amount: missing.\nRepair estimate date: missing.\nRisk assessment is incomplete; numeric zero is not an established low-risk assessment.\nC-01: Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\nC-03: Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\nConfidence is a source/completeness heuristic, not a probability.",
-    "blockers": [
-      "Extraction/intake issue api_configuration_invalid: Live extraction configuration is unavailable",
-      "Repair estimate amount: missing.",
-      "Repair estimate date: missing.",
-      "Risk assessment is incomplete; numeric zero is not an established low-risk assessment."
+    "cited_evidence_ids": [
+      "ev-form-incident",
+      "ev-policy-facts",
+      "ev-document-92a028d4da969c13fe7f24b2"
     ],
-    "next_evidence_requests": [
-      "Resolve blocking intake/extraction issues and supply verified evidence.",
-      "Provide a dated, itemized repair estimate for this collision."
+    "cited_clauses": [
+      "C-01",
+      "C-05"
     ],
-    "needs_human_review": true
+    "policy_source_ref": "synthetic-dataset/policies.json#/0",
+    "clause_sources": {
+      "C-01": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L3",
+      "C-05": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L19"
+    },
+    "eligible_amount_eur": "1550.00",
+    "conditions": [
+      {
+        "condition_id": "incident_type",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_type is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_date is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_description",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_description is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "policy_id",
+        "clause_id": null,
+        "status": "established",
+        "reason": "policy_id is established.",
+        "evidence_ids": [
+          "ev-policy-facts"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "coverage-period",
+        "clause_id": "C-01",
+        "status": "established",
+        "reason": "The incident is within the policy period.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "covered-event",
+        "clause_id": "C-01",
+        "status": "established",
+        "reason": "The policy includes collision damage.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "declared_amount_eur",
+        "clause_id": null,
+        "status": "established",
+        "reason": "declared_amount_eur is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "estimate_amount_eur",
+        "clause_id": null,
+        "status": "established",
+        "reason": "estimate_amount_eur is established.",
+        "evidence_ids": [
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "estimate_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "estimate_date is established.",
+        "evidence_ids": [
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "deductible",
+        "clause_id": "C-05",
+        "status": "established",
+        "reason": "The policy deductible is EUR 300.",
+        "evidence_ids": [],
+        "blocking": false,
+        "evidence_request": null
+      }
+    ],
+    "blockers": [],
+    "evidence_requests": [],
+    "next_evidence_request": null,
+    "explanation": "Collision covered. Eligible amount: EUR 1850 less deductible EUR 300, floored at zero.",
+    "needs_human_review": false
   },
   "issues": [
     {
-      "code": "api_configuration_invalid",
-      "message": "Live extraction configuration is unavailable",
-      "source_ref": "",
-      "blocking": true
+      "code": "unsupported_vision",
+      "message": "Image recorded; no visual damage analysis performed",
+      "source_ref": "damage-left-side.svg",
+      "blocking": false
     }
   ],
   "mode": "live",
-  "usage": [],
-  "elapsed_seconds": 0.0027538350004761014,
+  "usage": [
+    {
+      "requested_model": "gemini-3.5-flash-lite",
+      "attempt": 1,
+      "mode": "live",
+      "estimated_cost_usd": "2.99E-10",
+      "cost_basis": "returned_usage",
+      "status": "completed",
+      "input_tokens": 185,
+      "output_tokens": 114,
+      "returned_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 1.1892295709985774
+    }
+  ],
+  "elapsed_seconds": 1.2266353509985493,
   "revision": 1,
   "history": []
 }
