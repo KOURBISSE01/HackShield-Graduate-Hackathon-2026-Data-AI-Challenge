@@ -1,0 +1,14 @@
+[theme]
+# VeriClaim brand colors
+primaryColor = "#0366d6"           # Interactive elements, links
+backgroundColor = "#ffffff"         # Main background
+secondaryBackgroundColor = "#f6f8fa"  # Sidebar, code blocks
+textColor = "#24292e"              # Body text
+font = "sans serif"
+
+[server]
+# Development defaults
+headless = false
+port = 8501
+enableCORS = false
+enableXsrfProtection = true
