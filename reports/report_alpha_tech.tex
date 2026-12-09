@@ -84,7 +84,7 @@ Email & \texttt{aymane.kourbisse-etu@etu.univh2c.ma} \\
 \toprule
 \textbf{Dépôt GitHub} & \small\href{https://github.com/KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}{KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge} \\
 \textbf{Branche} & \texttt{BRANCH\_Alpha-Tech} \\
-\textbf{Commit} & \texttt{c803e52} \\
+\textbf{Commit} & \texttt{293d83f} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -210,7 +210,7 @@ Le dataset VehiDE (images de dommages automobiles) est recommandé dans le kit m
     \item \textbf{Parsing PDF} : \texttt{pypdf} (extraction texte natif, sans OCR)
     \item \textbf{API externe} : OpenAI SDK (Responses API, schéma structuré)
     \item \textbf{Interface} : Streamlit (sélection cas, upload, affichage)
-    \item \textbf{Tests} : pytest (122 tests unitaires et intégration)
+    \item \textbf{Tests} : pytest (123 tests unitaires et intégration)
     \item \textbf{Génération PDF} : ReportLab (lettres de décision)
 \end{itemize}
 
@@ -271,7 +271,7 @@ Le kit starter fournit les schémas JSON et les consignes d'évaluation. L'impl�
     \item \textbf{Moteur de décision} : 426 lignes, offline, conditions tracées, citations validées
     \item \textbf{Pipeline de réévaluation} : ajout/remplacement pièces, historique, détection cycles
     \item \textbf{Interface Streamlit} : sélection, upload, affichage preuves/décision, export JSON/lettre
-    \item \textbf{122 tests} : unitaires, intégration, edge cases ; 4/4 décisions de référence reproduites sur les cas publics
+    \item \textbf{123 tests} : unitaires, intégration, edge cases ; 4/4 décisions de référence reproduites sur les cas publics
     \item \textbf{Scripts d'évaluation} : \texttt{scripts/evaluate.py} (métriques), \texttt{scripts/report.py} (PDF)
 \end{itemize}
 
@@ -336,7 +336,7 @@ CLM-SYN-004 & Panne mécanique sans collision & \texttt{not\_covered}, \texttt{a
     \item Échec extraction → \texttt{assessment\_status=incomplete}, \texttt{human\_review}
 \end{itemize}
 
-45 tests décision + 66 tests pipeline + 10 tests UI + 1 test évaluation = \textbf{122 tests au total, 0 échec}.
+45 tests décision + 67 tests pipeline + 10 tests UI + 1 test évaluation = \textbf{123 tests au total, 0 échec}.
 
 \section{Résultats et évaluation des métriques}
 
@@ -394,8 +394,8 @@ neuf champs ne sont pas neuf documents indépendants.
 
 \textbf{Mode local :}
 \begin{itemize}
-    \item Latence moyenne : 2,9 ms par cas
-    \item P95 : 3,8 ms (n=4 trop petit pour estimation fiable)
+    \item Latence moyenne : 2,3 ms par cas
+    \item P95 : 3,4 ms (n=4 trop petit pour estimation fiable)
     \item Coût API : 0 USD
 \end{itemize}
 
@@ -559,7 +559,7 @@ Les cas orientés vers revue humaine présentent soit des preuves manquantes (00
     \item Intake + validation : moins de 1 ms
     \item Extraction TXT/PDF : 1--5 ms par document
     \item Moteur de décision : moins de 1 ms
-    \item \textbf{Total moyen} : 2,9 ms par dossier (1 formulaire + 1 document)
+    \item \textbf{Total moyen} : 2,3 ms par dossier (1 formulaire + 1 document)
 \end{itemize}
 
 \textbf{Mode live (OpenAI Responses) :}
@@ -629,6 +629,6 @@ Le prototype VeriClaim démontre un traitement automatisé de sinistres automobi
 
 Les limitations sont clairement documentées : pas d'analyse d'image, pas de ML calibré, 4 cas de développement non représentatifs d'une généralisation. Le moteur reste déterministe et aveugle aux pièces brutes, garantissant la reproductibilité des décisions à partir des seules preuves structurées.
 
-L'architecture modulaire permet d'étendre le système vers vision, OCR, audio, RAG vectoriel et ML de fraude calibré ; les 122 tests couvrent les edge cases. \textbf{Prêt pour démonstration et évaluation finale.}
+L'architecture modulaire permet d'étendre le système vers vision, OCR, audio, RAG vectoriel et ML de fraude calibré ; les 123 tests couvrent les edge cases. \textbf{Prêt pour démonstration et évaluation finale.}
 
 \end{document}
