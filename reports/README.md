@@ -2,7 +2,7 @@
 
 | File | Content |
 | --- | --- |
-| `RAPPORT_ALPHA_TECH_FINAL.pdf` | Full report, French (14 pages) |
+| `RAPPORT_ALPHA_TECH_FINAL.pdf` | Full report, French (13 pages) |
 | `RAPPORT_ALPHA_TECH_FINAL_EN.pdf` | Full report, English (15 pages) |
 | `report_alpha_tech.tex` | French LaTeX source |
 | `report_alpha_tech_en.tex` | English LaTeX source |
