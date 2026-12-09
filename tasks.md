@@ -12,7 +12,7 @@ Task ownership for **Imanewkm** and **Kourbix**, both contributing technical wor
 Use the shared fork: <https://github.com/KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge>.
 
 - Publish this shared task allocation on the fork's `main` branch as requested. Application work stays on development branches and is merged through reviewed pull requests into the team submission branch.
-- Use the registered team name for `BRANCH_SQUAD_<RegisteredTeamName>` as requested by email. [COLLABORATION.md](COLLABORATION.md) instead describes central-repository `team-01` branches; jointly confirm the required submission location/name with organizers without blocking development.
+- Utiliser le fork et `BRANCH_<NomEnregistre>` selon les emails organisateurs : `BRANCH_Alpha-Tech` si Alpha Tech est le nom exact enregistre. Les espaces deviennent des tirets. Ne pas demander d'acces au depot central ; les anciennes instructions de COLLABORATION.md sont remplacees sur ce point.
 - Commit before bringing the latest submission-branch changes into your development branch. No force-pushes to shared branches.
 - Imanewkm owns shared models and engine files. Kourbix owns API/configuration, dependencies, orchestration, UI, and technical README instructions. Coordinate model/interface and shared-documentation changes before editing.
 - Kourbix owns the GPT API key and all API-related implementation, access/billing checks, budget controls, live tests, failure handling, and usage/cost logging. Keep the key local/server-side, never in Git, chat, screenshots, browser code, or logs. No key transfer is needed.
@@ -91,7 +91,7 @@ Checkpoints are targets, not guarantees. Record missed requirements and finish t
 - [ ] **Both:** rehearse a 5–8-minute demo with normal results, evidence/clauses, missing evidence, contradictions, rejected citation, reassessment, and an observed limitation. Imanewkm explains business value and decision rules; Kourbix operates API-dependent steps and explains extraction. Identify recorded rather than live steps.
 - [ ] **Kourbix assembles; both verify:** PDF includes registered team/members/emails, project description, architecture/workflow, datasets/sources/licenses, models/algorithms/technologies, starter modifications, protocol/test cases, metrics, correct/error/false-positive examples, fraud performance where justified, decision accuracy/review rate, latency/cost, limitations, challenges, and improvements. Keep contact details private unless publication is authorized.
 - [ ] **Both:** push final source, README, validation results, and PDF to the agreed submission location; confirm organizer access and the PDF delivery channel.
-- [ ] **Both:** confirm conflicting deadline and branch/submission instructions through `axahackshield.hackthon@axa.com`. Until clarified, plan conservatively for December 11 at 12:00 Moroccan time.
+- [ ] **Both:** l'email indique le 11 decembre a minuit. Confirmer le fuseau et le canal du PDF aupres de `axahackshield.hackthon@axa.com` ; ne pas suivre les anciennes instructions de depot central.
 
 ## Scope limits
 

@@ -1,0 +1,10 @@
+{
+  "protocol": "Manual annotation of supplied repair-estimate.txt; reused across public development claims, not independent samples.",
+  "documents": {
+    "repair-estimate.txt": {
+      "amount_eur": "1850",
+      "estimate_date": "2026-11-18",
+      "zone": "aile avant gauche et portiere avant gauche"
+    }
+  }
+}

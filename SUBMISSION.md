@@ -1,5 +1,20 @@
 # Checklist de rendu
 
+## Etat Alpha Tech et consignes prioritaires
+
+Les emails organisateurs remplacent les anciennes instructions de publication centrale : utiliser le fork de l'equipe et `BRANCH_<NomEnregistre>`, espaces remplaces par tirets. Si le nom exact est Alpha Tech : `BRANCH_Alpha-Tech` (pas `BRANCH_SQUAD_Alpha-Tech`). Aucun acces en ecriture au depot central n'est requis. Les commandes de verification et generation sont dans README.md.
+
+- Sources locales : `src/`, `app.py`, tests et scripts.
+- Mesures generees : `results/evaluation.json` (routage, extraction annotee, resolution documentaire, erreurs automatiques), sorties par dossier et rapport pytest `results/tests.xml`. Les quatre cas publics et le devis unique reutilise ne constituent pas un jeu independant.
+- Verification fournisseur separee : `results/live-smoke.json`, succes ou echec observable. Une configuration incomplete bloque l'inference avant appel ; un catalogue accessible ne prouve pas une generation reussie. Renseigner les tarifs confirmes et verifier les plafonds du compte avant validation payante.
+- Rapport genere : `python -m scripts.report` -> `results/report.pdf` ; complete les metriques depuis les artefacts, sans inventer de resultat manquant.
+- Table membres/emails : a renseigner par l'equipe pour remise privee ; informations non fournies, pas d'identites inventees dans le PDF.
+- Evaluation independante, repetition de la demo, revue humaine des regles et push : non attestes par ces scripts.
+- L'email indique le 11 decembre a minuit. Confirmer le fuseau et le canal du PDF avec `axahackshield.hackthon@axa.com`.
+
+La checklist originale ci-dessous reste celle de remise ; une implementation locale ne prouve ni publication GitHub ni acceptation par les organisateurs.
+
+
 ## A remettre
 
 - [ ] depot lisible avec instructions d'installation ;

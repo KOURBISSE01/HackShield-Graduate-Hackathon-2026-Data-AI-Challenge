@@ -1,0 +1,108 @@
+{
+  "store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "synthetic-dataset/claims.json#/0",
+        "claim": "{\"attachments\":[\"../sample-claim/damage-left-side.svg\",\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-001\",\"estimated_amount_eur\":1850,\"incident\":{\"date\":\"2026-11-17\",\"description\":\"Lateral impact while parking.\",\"type\":\"collision\"},\"policy_id\":\"POL-SYN-AUTO-001\",\"reported_by\":\"policyholder\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-17",
+          "declared_amount": "1850",
+          "description": "Lateral impact while parking.",
+          "incident_type": "collision",
+          "source_fields": {
+            "incident_date": "/incident/date",
+            "description": "/incident/description",
+            "declared_amount": "/estimated_amount_eur",
+            "incident_type": "/incident/type"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-policy-facts",
+        "source_type": "contract",
+        "source_ref": "synthetic-dataset/policies.json#/0",
+        "claim": "{\"coverage\":[\"collision_damage\",\"theft\",\"glass\"],\"deductible_eur\":300,\"effective_from\":\"2026-01-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-001\",\"product\":\"auto-premium\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "product": "auto-premium",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 300,
+          "source_fields": {
+            "policy_id": "/policy_id",
+            "product": "/product",
+            "effective_from": "/effective_from",
+            "effective_to": "/effective_to",
+            "coverage": "/coverage",
+            "deductible_eur": "/deductible_eur"
+          }
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": [],
+      "assessment_status": "incomplete"
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "Relevant evidence is incomplete or low confidence; zero signals does not establish low risk."
+      ]
+    }
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-001",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": 0.0,
+    "fraud_assessment_status": "incomplete",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "evidence_citations": [
+      "ev-form-incident",
+      "ev-policy-facts"
+    ],
+    "clause_citations": [
+      "C-01",
+      "C-03"
+    ],
+    "confidence": 0.7,
+    "explanation": "Extraction/intake issue api_configuration_invalid: Live extraction configuration is unavailable\nRepair estimate amount: missing.\nRepair estimate date: missing.\nRisk assessment is incomplete; numeric zero is not an established low-risk assessment.\nC-01: Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\nC-03: Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\nConfidence is a source/completeness heuristic, not a probability.",
+    "blockers": [
+      "Extraction/intake issue api_configuration_invalid: Live extraction configuration is unavailable",
+      "Repair estimate amount: missing.",
+      "Repair estimate date: missing.",
+      "Risk assessment is incomplete; numeric zero is not an established low-risk assessment."
+    ],
+    "next_evidence_requests": [
+      "Resolve blocking intake/extraction issues and supply verified evidence.",
+      "Provide a dated, itemized repair estimate for this collision."
+    ],
+    "needs_human_review": true
+  },
+  "issues": [
+    {
+      "code": "api_configuration_invalid",
+      "message": "Live extraction configuration is unavailable",
+      "source_ref": "",
+      "blocking": true
+    }
+  ],
+  "mode": "live",
+  "usage": [],
+  "elapsed_seconds": 0.0027538350004761014,
+  "revision": 1,
+  "history": []
+}

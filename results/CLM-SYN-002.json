@@ -1,0 +1,106 @@
+{
+  "store": {
+    "claim_id": "CLM-SYN-002",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "synthetic-dataset/claims.json#/1",
+        "claim": "{\"attachments\":[\"../sample-claim/damage-front-bumper.svg\"],\"claim_id\":\"CLM-SYN-002\",\"estimated_amount_eur\":4200,\"incident\":{\"date\":\"2026-11-20\",\"description\":\"Front impact at low speed.\",\"type\":\"collision\"},\"policy_id\":\"POL-SYN-AUTO-002\",\"reported_by\":\"policyholder\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-20",
+          "declared_amount": "4200",
+          "description": "Front impact at low speed.",
+          "incident_type": "collision",
+          "source_fields": {
+            "incident_date": "/incident/date",
+            "description": "/incident/description",
+            "declared_amount": "/estimated_amount_eur",
+            "incident_type": "/incident/type"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-policy-facts",
+        "source_type": "contract",
+        "source_ref": "synthetic-dataset/policies.json#/1",
+        "claim": "{\"coverage\":[\"collision_damage\",\"theft\",\"glass\"],\"deductible_eur\":500,\"effective_from\":\"2026-01-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-002\",\"product\":\"auto-premium\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-002",
+          "product": "auto-premium",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 500,
+          "source_fields": {
+            "policy_id": "/policy_id",
+            "product": "/product",
+            "effective_from": "/effective_from",
+            "effective_to": "/effective_to",
+            "coverage": "/coverage",
+            "deductible_eur": "/deductible_eur"
+          }
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": [],
+      "assessment_status": "incomplete"
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "Relevant evidence is incomplete or low confidence; zero signals does not establish low risk."
+      ]
+    }
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-002",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": 0.0,
+    "fraud_assessment_status": "incomplete",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "evidence_citations": [
+      "ev-form-incident",
+      "ev-policy-facts"
+    ],
+    "clause_citations": [
+      "C-01",
+      "C-03"
+    ],
+    "confidence": 0.7,
+    "explanation": "Repair estimate amount: missing.\nRepair estimate date: missing.\nRisk assessment is incomplete; numeric zero is not an established low-risk assessment.\nC-01: Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\nC-03: Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\nConfidence is a source/completeness heuristic, not a probability.",
+    "blockers": [
+      "Repair estimate amount: missing.",
+      "Repair estimate date: missing.",
+      "Risk assessment is incomplete; numeric zero is not an established low-risk assessment."
+    ],
+    "next_evidence_requests": [
+      "Provide a dated, itemized repair estimate for this collision."
+    ],
+    "needs_human_review": true
+  },
+  "issues": [
+    {
+      "code": "unsupported_vision",
+      "message": "Image recorded; no visual damage analysis performed",
+      "source_ref": "damage-front-bumper.svg",
+      "blocking": false
+    }
+  ],
+  "mode": "local",
+  "usage": [],
+  "elapsed_seconds": 0.0005885310001758626,
+  "revision": 1,
+  "history": []
+}

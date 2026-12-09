@@ -1,75 +1,94 @@
-# VeriClaim Hackathon
+# VeriClaim — Alpha Tech
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+Prototype de tri de sinistres automobiles : formulaire JSON + devis TXT/PDF natif + police synthétique. Deux modes explicites : extraction locale déterministe, ou extraction documentaire réelle par OpenAI Responses. Le moteur de décision ne reçoit que les preuves structurées. Aucun résultat ne constitue une décision réelle d’assurance.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+## Installation et lancement
 
-## Demarrage rapide
+Python 3.11 ou plus récent :
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
-
-## Travail demande aux equipes
-
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
-
-Le prototype doit au minimum :
-
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
-
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
-
-## Dataset principal recommande
-
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
-
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
-
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
-
-## Structure
-
-```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[test]'
+streamlit run app.py --server.address 127.0.0.1
 ```
 
-## Services optionnels
+Dans Streamlit, sélectionner un des quatre dossiers fournis et cliquer **Run assessment**. Les fichiers ne sont pas transmis à OpenAI en mode local. L’interface permet aussi de téléverser un formulaire JSON au format des fichiers `data/synthetic-dataset/claims.json` ou `data/sample-claim/claim.json` ; sélectionner un objet, pas la liste complète. Joindre séparément les documents : leurs chemins JSON ne sont jamais ouverts sur le serveur. Une police embarquée est acceptée ; sinon `policy_id` est recherché dans les polices synthétiques fournies. Dates/garanties manquantes ne sont pas inventées.
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+## Responses API : OpenAI ou proxy compatible
 
-## Licence des donnees
+Copier `.env.example` vers `.env`, puis renseigner la clé **uniquement dans ce fichier local**. Ne pas écraser un `.env` existant. Les variables d’environnement ont priorité. Choisir explicitement le mode live dans l’interface. Le serveur charge le fichier `.env` à la racine du dépôt.
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+- `LLM_API_KEY`, `LLM_MODEL` : clé serveur et modèle demandé.
+- `LLM_BASE_URL` : endpoint HTTPS explicite, par défaut `https://api.openai.com/v1`. Pour la configuration Xingchi fournie : `https://api.xingchiapi.com/v1`, modèle `gpt-6.1-sol`.
+- `LLM_ACTOR_AUTHORIZATION` : header optionnel `x-openai-actor-authorization` ; valeur fournie pour Xingchi : `local-image-extension`. La clé `LLM_API_KEY` est envoyée comme Bearer au fournisseur choisi, pas au domaine OpenAI officiel.
+- `API_INPUT_USD_PER_MILLION`, `API_OUTPUT_USD_PER_MILLION` : tarifs du fournisseur et du modèle exacts. Les prix OpenAI ne s'appliquent pas automatiquement à Xingchi. Sans tarifs confirmés, laisser ces champs vides : les inférences payantes sont bloquées plutôt que de prétendre respecter un budget financier fictif.
+- `API_BUDGET_USD` : budget applicatif partagé entre sessions pendant la durée du processus. **Redémarrer le serveur réinitialise ce budget** ; ce n’est pas un plafond de facturation du compte.
+- `API_TIMEOUT_SECONDS` : 1–60 s par tentative ; `API_MAX_RETRIES` : 0–2 ; retries SDK désactivés.
+- `API_MAX_OUTPUT_TOKENS` : 256–4096 ; `API_REASONING_EFFORT` : `none`, `low`, `medium`, `high` (selon modèle).
+
+La réservation conservatrice par tentative utilise les octets du texte + marge de prompt/schéma et le maximum de sortie. L’usage retourné ajuste le coût ; une tentative sans usage conserve sa réservation. Vérifier les plafonds de dépenses et quotas dans le compte fournisseur : le prototype ne lit pas les paramètres de facturation. Aucun changement silencieux de modèle ni repli local après échec live. Les documents transmis doivent être synthétiques ou autorisés. `store=False` est envoyé ; ce paramètre ne garantit pas à lui seul l’absence de toute rétention fournisseur.
+
+Xingchi est un fournisseur tiers : le token et les documents live lui sont transmis. Le TOML fourni est une configuration de client, pas un fichier directement lu par cette application Python. `wire_api=responses` correspond à l'API déjà utilisée ; `review_model`, `web_search`, les fonctions image et les permissions sandbox ne sont pas nécessaires à l'extraction et ne sont pas activés implicitement. Le catalogue `/models` peut vérifier l'authentification et la présence d'un modèle, mais pas garantir son accès en génération ni ses prix.
+
+```sh
+python -m scripts.live_smoke
+```
+
+Ce contrôle fait un vrai appel sur le premier cas synthétique, écrit `results/live-smoke.json`, et échoue si l’extraction n’aboutit pas. Il expose modèle retourné, jetons, latence et estimation de coût, jamais la clé. Il prouve l’accès au modèle à cet instant, pas le solde ou les quotas futurs. Les tests automatisés d’erreurs API sont simulés et étiquetés comme tels ; ils ne prouvent pas une panne réelle du fournisseur.
+
+## Vérification et résultats reproductibles
+
+```sh
+pytest -q tests/test_decision.py tests/test_pipeline.py tests/test_ui.py --junitxml=results/tests.xml
+python -m scripts.evaluate
+python -m scripts.report
+```
+
+`results/evaluation.json` contient les mesures locales et chaque résultat détaillé : couverture/routage, matrice de routage, erreurs automatiques, taux de dossiers bloqués, résolution documentaire et exact match des champs annotés dans `data/synthetic-dataset/extraction-labels.json`. L'annotation porte sur un seul devis réutilisé : le nombre de champs n'est pas un nombre de documents indépendants. `results/report.pdf` est généré à partir des mesures existantes, du résultat live s'il existe et du rapport pytest. Compléter les identités autorisées avant remise privée. Les quatre cas publics sont des cas de développement, **pas un jeu indépendant**. Aucune précision/rappel/F1 de fraude n'est revendiquée sans labels de fraude établis.
+
+## Résultat et traçabilité
+
+L’export JSON contient `store`, `decision`, `issues`, `mode`, `usage`, `elapsed_seconds`, `revision`, `history`.
+
+| Champ décision | Interprétation |
+| --- | --- |
+| `coverage_decision` | `covered`, `not_covered` ou `undetermined` |
+| `route` | `automatic`, `human_review` ou `fraud_review` |
+| `fraud_score`, `fraud_signals` | Heuristique expliquée, pas probabilité de fraude |
+| `fraud_assessment_status` | `assessed` ou `incomplete` ; zéro incomplet ne signifie pas risque faible |
+| `eligible_amount_eur` | Chaîne décimale exacte ; `null` hors acceptation établie |
+| `evidence_citations`, `clause_citations` | Identifiants existants des preuves et clauses réellement chargées |
+| `confidence` | Heuristique de qualité/completude, non calibrée |
+| `explanation`, `blockers`, `next_evidence_requests` | Justification, obstacles et pièces requises |
+| `needs_human_review` | Vrai pour toute route non automatique |
+
+Les preuves structurées référencent le formulaire et la police d'origine retenus en mémoire. Avant arbitrage, les pointeurs JSON et leurs valeurs sont résolus, les extraits documentaires sont vérifiés dans leurs plages de lignes et les valeurs extraites sont contrôlées. Cette validation couvre aussi les preuves historiques réintroduites. Le moteur reste aveugle aux pièces brutes ; son contrôle de syntaxe des références n'est pas présenté comme une résolution documentaire. Le type `pdf` du contrat starter sert aux preuves documentaires TXT et PDF. La validation finale recalcule tous les champs de décision, y compris explication et demandes. Aucun de ces contrôles ne prouve l'authenticité du dossier ni une interprétation juridique générale.
+
+## Réévaluation
+
+Après un premier résultat, ajouter une pièce ou choisir explicitement le document remplacé. Les originaux sont retenus dans le dossier, le lien de remplacement est le SHA-256, et l’historique conserve le résultat précédent. Une contradiction constatée ne disparaît pas par simple remplacement : les preuves contradictoires et le besoin de revue persistent. Les cycles et remplacements concurrents d’un même original sont refusés. L’historique est en mémoire de session : aucun stockage durable ni workflow d’approbation humaine implémenté.
+
+## Règles et limites
+
+- Règles des clauses synthétiques C-01 à C-05 ; sélection déterministe des clauses, **pas de RAG vectoriel** ni interprétation arbitraire de contrats.
+- Un écart montant déclaré/devis ou un devis antérieur au sinistre déclenche une investigation. Une contradiction vaut 0,8 ; les suivantes ajoutent 0,1, plafond 0,95. Risque incomplet et défaut d’extraction bloquant orientent vers un humain.
+- Montant couvert : `max(0, devis - franchise)` avec Decimal. La classification formulaire `mechanical_failure` est prise comme déclaration explicite d’une panne sans collision, selon les cas fournis ; pas de classification sémantique générale du récit.
+- Extraction locale : champs EUR et dates ISO aux libellés fournis. Les extraits live doivent contenir les valeurs ; cela ne prouve pas la pertinence juridique/visuelle de ces valeurs.
+- Maximum 20 pièces retenues, 10 MiB par pièce, 30 MiB au total, au chargement **et après chaque ajout/remplacement** ; noms uniques pour éviter les références ambiguës. Les originaux remplacés comptent dans ces limites. Formulaire JSON : 1 MiB. PDF natif : 20 pages et 20 000 caractères. Pièces en mémoire, aucun chemin téléversé exécuté ou ouvert. Usage local sur dossiers synthétiques, pas service public multi-utilisateur durci.
+- Images enregistrées mais **non analysées**. Pas de vision VehiDE, pas d’OCR des scans, pas d’audio, d’entraînement ni d’estimation photo de réparation. Formulaire + document constituent les deux types traités.
+- Les noms de fichiers et leurs métadonnées sont affichés/exportés : ne pas y mettre de données personnelles. Pas de journalisation du contenu dans les traces API ; l’EvidenceStore exporté contient volontairement les extraits du dossier synthétique.
+
+## Démonstration (5–8 min)
+
+1. Cas 001 : preuves, C-01/C-05, calcul exact, export JSON et lettre à valider.
+2. Cas 002 : absence du devis, risque incomplet, C-03 ; ajouter un devis daté cohérent et réévaluer.
+3. Cas 003 : écarts temporel/financier, C-04, aucune accusation ; remplacer le devis et montrer la contradiction conservée.
+4. Cas 004 : exclusion C-02. Montrer les tests de citation inventée et une limite observée (PDF sans texte / image non analysée).
+5. Si accès fournisseur disponible, lancer le contrôle live ; sinon afficher explicitement l’enregistrement daté, jamais comme inférence en direct.
+
+## Données et remise
+
+Sources : [kit officiel HackShield](https://github.com/BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge), `data/sample-claim`, `data/synthetic-dataset`. Données fictives fournies pour démonstration. VehiDE n’a été ni téléchargé ni utilisé ; aucune revendication de performance visuelle. Technologies : Python, Pydantic, pypdf, OpenAI SDK, Streamlit, pytest, ReportLab.
+
+Les emails organisateurs priment sur les anciennes consignes centrales : fork partagé, branche **`BRANCH_Alpha-Tech` si Alpha Tech est exactement le nom enregistré**, remplacement des espaces par des tirets ; pas de demande d’accès au dépôt central. Date indiquée dans l’email : 11 décembre à minuit ; fuseau à confirmer auprès de `axahackshield.hackthon@axa.com`. Les branches de développement ne remplacent pas la branche de remise. Aucun push n’est effectué par les commandes ci-dessus.

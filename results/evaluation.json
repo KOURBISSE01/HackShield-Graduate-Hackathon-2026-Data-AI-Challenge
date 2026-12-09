@@ -1,0 +1,103 @@
+{
+  "protocol": "Four public development cases; deterministic local extraction; no API calls. Not held-out evaluation.",
+  "sample_count": 4,
+  "mode": "local",
+  "coverage_accuracy": 1.0,
+  "routing_accuracy": 1.0,
+  "review_rate": 0.5,
+  "all_required_clauses_present": true,
+  "all_evidence_citations_resolve": true,
+  "source_grounding": {
+    "verified_claims": 4,
+    "claim_count": 4,
+    "method": "Resolve retained JSON pointers and document lines, quotes and values before decision; not authenticity or legal-semantic validation"
+  },
+  "route_confusion_matrix": {
+    "automatic": {
+      "automatic": 2,
+      "human_review": 0,
+      "fraud_review": 0
+    },
+    "human_review": {
+      "automatic": 0,
+      "human_review": 1,
+      "fraud_review": 0
+    },
+    "fraud_review": {
+      "automatic": 0,
+      "human_review": 0,
+      "fraud_review": 1
+    }
+  },
+  "automatic_decision_errors": 0,
+  "blocking_issue_claim_rate": 0.0,
+  "extraction": {
+    "field_exact_match": 1.0,
+    "correct_fields": 9,
+    "labeled_fields": 9,
+    "unique_labeled_documents": 1,
+    "protocol": "Manual annotation of supplied repair-estimate.txt; reused across public development claims, not independent samples."
+  },
+  "mean_latency_seconds": 0.0009992682494157634,
+  "p95_latency_seconds": 0.0019396279985812725,
+  "p95_method": "nearest rank; n=4 is too small for a reliable tail estimate",
+  "api_cost_usd": "0",
+  "api_live_verified": false,
+  "fraud_precision_recall_f1": null,
+  "fraud_metrics_reason": "Review-risk labels are not adjudicated fraud ground truth",
+  "confidence_note": "Fixed rule confidence and heuristic fraud scores are not calibrated probabilities",
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "coverage": "covered",
+      "route": "automatic",
+      "eligible_amount_eur": "1550.00",
+      "coverage_correct": true,
+      "route_correct": true,
+      "required_clauses_present": true,
+      "evidence_citations_valid": true,
+      "fraud_score": 0.0,
+      "fraud_assessment_status": "assessed",
+      "elapsed_seconds": 0.0019396279985812725
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "coverage": "undetermined",
+      "route": "human_review",
+      "eligible_amount_eur": null,
+      "coverage_correct": true,
+      "route_correct": true,
+      "required_clauses_present": true,
+      "evidence_citations_valid": true,
+      "fraud_score": 0.0,
+      "fraud_assessment_status": "incomplete",
+      "elapsed_seconds": 0.0005885310001758626
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "coverage": "undetermined",
+      "route": "fraud_review",
+      "eligible_amount_eur": null,
+      "coverage_correct": true,
+      "route_correct": true,
+      "required_clauses_present": true,
+      "evidence_citations_valid": true,
+      "fraud_score": 0.9,
+      "fraud_assessment_status": "assessed",
+      "elapsed_seconds": 0.000783702000262565
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "coverage": "not_covered",
+      "route": "automatic",
+      "eligible_amount_eur": null,
+      "coverage_correct": true,
+      "route_correct": true,
+      "required_clauses_present": true,
+      "evidence_citations_valid": true,
+      "fraud_score": 0.0,
+      "fraud_assessment_status": "assessed",
+      "elapsed_seconds": 0.0006852119986433536
+    }
+  ]
+}

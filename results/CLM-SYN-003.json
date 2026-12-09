@@ -1,0 +1,129 @@
+{
+  "store": {
+    "claim_id": "CLM-SYN-003",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "synthetic-dataset/claims.json#/2",
+        "claim": "{\"attachments\":[\"../sample-claim/damage-left-side.svg\",\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-003\",\"estimated_amount_eur\":9800,\"incident\":{\"date\":\"2026-11-25\",\"description\":\"Major damage reported after an alleged overnight incident.\",\"type\":\"collision\"},\"policy_id\":\"POL-SYN-AUTO-003\",\"reported_by\":\"policyholder\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-25",
+          "declared_amount": "9800",
+          "description": "Major damage reported after an alleged overnight incident.",
+          "incident_type": "collision",
+          "source_fields": {
+            "incident_date": "/incident/date",
+            "description": "/incident/description",
+            "declared_amount": "/estimated_amount_eur",
+            "incident_type": "/incident/type"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-policy-facts",
+        "source_type": "contract",
+        "source_ref": "synthetic-dataset/policies.json#/2",
+        "claim": "{\"coverage\":[\"collision_damage\"],\"deductible_eur\":750,\"effective_from\":\"2026-06-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-003\",\"product\":\"auto-standard\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-003",
+          "product": "auto-standard",
+          "effective_from": "2026-06-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "collision_damage"
+          ],
+          "deductible_eur": 750,
+          "source_fields": {
+            "policy_id": "/policy_id",
+            "product": "/product",
+            "effective_from": "/effective_from",
+            "effective_to": "/effective_to",
+            "coverage": "/coverage",
+            "deductible_eur": "/deductible_eur"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-document-92a028d4da969c13fe7f24b2",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#L4-L6",
+        "claim": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": "1850",
+          "estimate_date": "2026-11-18",
+          "zone": "aile avant gauche et portiere avant gauche",
+          "document_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "replaces": null,
+          "source_quotes": {
+            "amount_eur": "Montant total TTC: 1850 EUR",
+            "estimate_date": "Date du devis: 2026-11-18",
+            "zone": "Zone: aile avant gauche et portiere avant gauche"
+          }
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.9,
+      "signals": [
+        "Declared amount EUR 9800 (ev-form-incident) differs from repair estimate EUR 1850 (ev-document-92a028d4da969c13fe7f24b2).",
+        "Repair estimate dated 2026-11-18 (ev-document-92a028d4da969c13fe7f24b2) precedes incident 2026-11-25 (ev-form-incident)."
+      ],
+      "assessment_status": "assessed"
+    },
+    "consistency": {
+      "status": "inconsistent",
+      "issues": [
+        "Declared amount EUR 9800 (ev-form-incident) differs from repair estimate EUR 1850 (ev-document-92a028d4da969c13fe7f24b2).",
+        "Repair estimate dated 2026-11-18 (ev-document-92a028d4da969c13fe7f24b2) precedes incident 2026-11-25 (ev-form-incident)."
+      ]
+    }
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-003",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_score": 0.9,
+    "fraud_assessment_status": "assessed",
+    "fraud_signals": [
+      "Declared amount EUR 9800 (ev-form-incident) differs from repair estimate EUR 1850 (ev-document-92a028d4da969c13fe7f24b2).",
+      "Repair estimate dated 2026-11-18 (ev-document-92a028d4da969c13fe7f24b2) precedes incident 2026-11-25 (ev-form-incident)."
+    ],
+    "eligible_amount_eur": null,
+    "evidence_citations": [
+      "ev-form-incident",
+      "ev-policy-facts",
+      "ev-document-92a028d4da969c13fe7f24b2"
+    ],
+    "clause_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "confidence": 0.7,
+    "explanation": "Declared amount EUR 9800 (ev-form-incident) differs from repair estimate EUR 1850 (ev-document-92a028d4da969c13fe7f24b2).\nRepair estimate dated 2026-11-18 (ev-document-92a028d4da969c13fe7f24b2) precedes incident 2026-11-25 (ev-form-incident).\nThese are investigation signals, not proof of fraud.\nSupported contradictions must be resolved by a reviewer.\nC-01: Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\nC-04: Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.\nConfidence is a source/completeness heuristic, not a probability.",
+    "blockers": [
+      "Supported contradictions must be resolved by a reviewer."
+    ],
+    "next_evidence_requests": [
+      "Provide verified incident dates and itemized repair estimates reconciling the cited contradictions."
+    ],
+    "needs_human_review": true
+  },
+  "issues": [
+    {
+      "code": "unsupported_vision",
+      "message": "Image recorded; no visual damage analysis performed",
+      "source_ref": "damage-left-side.svg",
+      "blocking": false
+    }
+  ],
+  "mode": "local",
+  "usage": [],
+  "elapsed_seconds": 0.000783702000262565,
+  "revision": 1,
+  "history": []
+}

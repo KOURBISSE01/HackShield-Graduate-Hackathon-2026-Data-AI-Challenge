@@ -1,0 +1,106 @@
+{
+  "store": {
+    "claim_id": "CLM-SYN-004",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "synthetic-dataset/claims.json#/3",
+        "claim": "{\"attachments\":[\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-004\",\"estimated_amount_eur\":3100,\"incident\":{\"date\":\"2026-11-28\",\"description\":\"Engine failure without a collision.\",\"type\":\"mechanical_failure\"},\"policy_id\":\"POL-SYN-AUTO-004\",\"reported_by\":\"policyholder\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-28",
+          "declared_amount": "3100",
+          "description": "Engine failure without a collision.",
+          "incident_type": "mechanical_failure",
+          "source_fields": {
+            "incident_date": "/incident/date",
+            "description": "/incident/description",
+            "declared_amount": "/estimated_amount_eur",
+            "incident_type": "/incident/type"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-policy-facts",
+        "source_type": "contract",
+        "source_ref": "synthetic-dataset/policies.json#/3",
+        "claim": "{\"coverage\":[\"third_party_liability\"],\"deductible_eur\":0,\"effective_from\":\"2026-01-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-004\",\"product\":\"auto-basic\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-004",
+          "product": "auto-basic",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "third_party_liability"
+          ],
+          "deductible_eur": 0,
+          "source_fields": {
+            "policy_id": "/policy_id",
+            "product": "/product",
+            "effective_from": "/effective_from",
+            "effective_to": "/effective_to",
+            "coverage": "/coverage",
+            "deductible_eur": "/deductible_eur"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-document-92a028d4da969c13fe7f24b2",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#L4-L6",
+        "claim": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": "1850",
+          "estimate_date": "2026-11-18",
+          "zone": "aile avant gauche et portiere avant gauche",
+          "document_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "replaces": null,
+          "source_quotes": {
+            "amount_eur": "Montant total TTC: 1850 EUR",
+            "estimate_date": "Date du devis: 2026-11-18",
+            "zone": "Zone: aile avant gauche et portiere avant gauche"
+          }
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": [],
+      "assessment_status": "assessed"
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    }
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-004",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_assessment_status": "assessed",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "evidence_citations": [
+      "ev-form-incident"
+    ],
+    "clause_citations": [
+      "C-02"
+    ],
+    "confidence": 1.0,
+    "explanation": "The sourced event is mechanical failure, not an insured collision; unrelated repair estimates are not fraud evidence.\nC-02: Mechanical failure\n\nMechanical failure without an insured collision is excluded from `collision_damage` coverage.\nConfidence is a source/completeness heuristic, not a probability.",
+    "blockers": [],
+    "next_evidence_requests": [],
+    "needs_human_review": false
+  },
+  "issues": [],
+  "mode": "local",
+  "usage": [],
+  "elapsed_seconds": 0.0006852119986433536,
+  "revision": 1,
+  "history": []
+}
