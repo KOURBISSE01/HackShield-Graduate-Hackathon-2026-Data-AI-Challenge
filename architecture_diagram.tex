@@ -1,0 +1,87 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+\begin{document}
+
+\tikzset{
+  block/.style={rectangle, draw=blue!60!black, fill=blue!15, rounded corners,
+    text width=6.4em, align=center, minimum height=2.9em, font=\small},
+  data/.style={rectangle, draw=green!45!black, fill=green!15,
+    text width=5.6em, align=center, minimum height=2.6em, font=\small},
+  output/.style={rectangle, draw=red!50!black, fill=red!15, rounded corners,
+    text width=6.4em, align=center, minimum height=2.6em, font=\small},
+  arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=black!70},
+}
+
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- Inputs ---
+  \node[data] (form)   at (1.7, 0) {Formulaire\\JSON};
+  \node[data] (doc)    at (5.0, 0) {Document\\PDF/TXT};
+  \node[data] (policy) at (8.3, 0) {Police\\JSON};
+
+  % --- Orchestration ---
+  \node[block] (intake)   at (5.0, -1.8) {Intake\\Validation};
+  \node[block] (extract)  at (5.0, -3.6) {Extraction\\Local / Live};
+  \node[block] (validate) at (5.0, -5.4) {Validation\\Documentaire};
+
+  % --- Evidence ---
+  \node[data] (evidence) at (5.0, -7.1) {EvidenceStore\\Structuré};
+
+  % --- Parallel checks (side by side, well below evidence) ---
+  \node[block] (consistency) at (2.8, -8.9) {Cohérence};
+  \node[block] (risk)        at (7.2, -8.9) {Risque};
+
+  % --- Arbiter ---
+  \node[block] (engine)   at (5.0, -10.7) {Moteur Décision\\C-01 \dots C-05};
+  \node[block] (finalval) at (5.0, -12.5) {Validation\\Finale};
+
+  % --- Outputs ---
+  \node[output] (ui)     at (2.2, -14.3) {Interface\\Streamlit};
+  \node[output] (json)   at (5.0, -14.3) {Export\\JSON};
+  \node[output] (letter) at (7.8, -14.3) {Lettre\\PDF};
+
+  % --- Arrows ---
+  \draw[arrow] (form)   -- (intake);
+  \draw[arrow] (doc)    -- (intake);
+  \draw[arrow] (policy) -- (intake);
+  \draw[arrow] (intake)   -- (extract);
+  \draw[arrow] (extract)  -- (validate);
+  \draw[arrow] (validate) -- (evidence);
+  \draw[arrow] (evidence.south) -- ++(0,-0.35) -| (consistency.north);
+  \draw[arrow] (evidence.south) -- ++(0,-0.35) -| (risk.north);
+  \draw[arrow] (consistency.south) |- (engine.west);
+  \draw[arrow] (risk.south)        |- (engine.east);
+  \draw[arrow] (engine)   -- (finalval);
+  \draw[arrow] (finalval.south) -- ++(0,-0.35) -| (ui.north);
+  \draw[arrow] (finalval) -- (json);
+  \draw[arrow] (finalval.south) -- ++(0,-0.35) -| (letter.north);
+
+  % --- Group brackets (no text overlap: labels on the far left) ---
+  \draw[decorate, decoration={brace, amplitude=4pt}, blue!50!black]
+    (0.55, -0.7) -- (0.55, -6.1)
+    node[midway, left=6pt, align=right, font=\small\bfseries, text=blue!50!black]
+    {Orchestration};
+  \draw[decorate, decoration={brace, amplitude=4pt}, green!40!black]
+    (0.55, -6.6) -- (0.55, -9.6)
+    node[midway, left=6pt, align=right, font=\small\bfseries, text=green!40!black]
+    {Preuves};
+  \draw[decorate, decoration={brace, amplitude=4pt}, orange!70!black]
+    (0.55, -10.2) -- (0.55, -13.2)
+    node[midway, left=6pt, align=right, font=\small\bfseries, text=orange!70!black]
+    {Arbitre};
+
+  % --- Notes to the right, clear of every node ---
+  \node[anchor=west, font=\scriptsize, text=black!55, align=left]
+    at (9.4, -1.8) {20 pièces max\\30 MiB max};
+  \node[anchor=west, font=\scriptsize, text=black!55, align=left]
+    at (9.4, -3.6) {Local : parsing direct\\Live : OpenAI API};
+  \node[anchor=west, font=\scriptsize, text=black!55, align=left]
+    at (9.4, -5.4) {Pointeurs JSON\\Lignes documents};
+  \node[anchor=west, font=\scriptsize, text=black!55, align=left]
+    at (9.4, -10.7) {Aveugle aux pièces\\Déterministe};
+
+\end{tikzpicture}
+
+\end{document}

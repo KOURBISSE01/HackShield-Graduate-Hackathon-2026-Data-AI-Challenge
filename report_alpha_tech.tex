@@ -1,0 +1,638 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{breaklinks=true}
+\Urlmuskip=0mu plus 1mu
+\setlength{\emergencystretch}{3em}
+\usepackage{listings}
+\usepackage{fancyhdr}
+
+\geometry{margin=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Alpha Tech — HackShield E2}
+\lhead{VeriClaim}
+\rfoot{\thepage}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\title{\textbf{VeriClaim — Prototype de Tri de Sinistres Automobiles}\\
+\large HackShield Graduate Hackathon 2026 — Track Data \& IA}
+\author{Équipe Alpha Tech}
+\date{9 décembre 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\vspace{1cm}
+
+\section*{Informations de l'équipe}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Nom de l'équipe} & Alpha Tech \\
+\midrule
+\textbf{Membre 1} & Imane Wakrim \\
+Email & \texttt{imane.wakrim1-etu@etu.univh2c.ma} \\
+\midrule
+\textbf{Membre 2} & Aymane Kourbisse \\
+Email & \texttt{aymane.kourbisse-etu@etu.univh2c.ma} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.5cm}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Dépôt GitHub} & \small\href{https://github.com/KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}{KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge} \\
+\textbf{Branche} & \texttt{BRANCH\_Alpha-Tech} \\
+\textbf{Commit} & \texttt{25c8c63} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Description du projet}
+
+\subsection{Objectif}
+
+VeriClaim est un prototype de système automatisé de traitement de sinistres automobiles. Il analyse un formulaire de déclaration JSON, un devis de réparation (TXT ou PDF), et une police d'assurance pour produire une décision traçable : couverture acceptée, refusée, ou orientée vers une revue humaine.
+
+Le système détecte les contradictions entre le montant déclaré et le devis, identifie les devis antérieurs au sinistre, et vérifie la conformité avec les clauses contractuelles C-01 à C-05 du contrat synthétique fourni.
+
+\subsection{Problématique adressée}
+
+Le traitement manuel d'un dossier automobile nécessite de croiser plusieurs sources d'information (formulaire, documents, contrat), de vérifier la cohérence temporelle et financière, et d'évaluer le risque de fraude. L'objectif est d'automatiser les cas simples tout en conservant une traçabilité complète pour la revue humaine des cas ambigus ou suspects.
+
+\subsection{Périmètre réalisé}
+
+\begin{itemize}
+    \item \textbf{Deux modalités traitées} : formulaire JSON structuré + document TXT/PDF natif
+    \item \textbf{Extraction déterministe locale} : parsing direct des champs connus
+    \item \textbf{Extraction live optionnelle} : OpenAI Responses API avec schéma strict
+    \item \textbf{Moteur de décision aveugle} : reçoit uniquement les preuves structurées validées
+    \item \textbf{Détection de contradictions} : montants et dates incohérentes
+    \item \textbf{Score de fraude heuristique} : 0,45 par contradiction, 0,9 → fraud\_review
+    \item \textbf{Routage intelligent} : automatic / human\_review / fraud\_review
+    \item \textbf{Réévaluation} : ajout/remplacement de documents avec historique préservé
+    \item \textbf{Interface Streamlit} : sélection de cas, upload, affichage résultats, export JSON/PDF
+\end{itemize}
+
+\subsection{Limitations connues}
+
+\begin{itemize}
+    \item Pas d'analyse d'images (VehiDE non utilisé)
+    \item Pas d'OCR de documents scannés
+    \item Pas d'analyse audio
+    \item Pas de RAG vectoriel sur contrats arbitraires
+    \item Clauses limitées aux C-01 à C-05 du contrat synthétique fourni
+    \item Extraction locale limitée aux libellés connus
+    \item Pas d'entraînement de modèle
+    \item Pas de base de données persistante
+    \item Pas d'authentification utilisateur
+\end{itemize}
+
+\section{Architecture et workflow}
+
+\subsection{Architecture globale}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{architecture_diagram.pdf}
+\caption{Architecture VeriClaim : flux de traitement d'un sinistre.}
+\label{fig:archi}
+\end{figure}
+
+Le moteur ne voit que l'EvidenceStore validé ; les pièces brutes restent hors de l'arbitre.
+
+
+
+\needspace{12\baselineskip}
+\subsection{Composants principaux}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lp{8cm}}
+\toprule
+\textbf{Module} & \textbf{Responsabilité} \\
+\midrule
+\texttt{src/intake.py} & Validation entrées, limites, lookup police \\
+\texttt{src/extraction.py} & Parsing local TXT/PDF + client Responses API \\
+\texttt{src/models.py} & Evidence, EvidenceStore, Decision (Pydantic) \\
+\texttt{src/policy.py} & Registre de clauses du contrat markdown \\
+\texttt{src/decision.py} & Moteur déterministe, conditions, routage \\
+\texttt{src/pipeline.py} & Orchestration, remplacement, historique \\
+\texttt{app.py} & Interface Streamlit, uploads, affichage \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Arbitre aveugle}
+
+Le moteur de décision (\texttt{src/decision.py}) ne reçoit jamais les pièces brutes (formulaire JSON, PDF). Il opère uniquement sur l'EvidenceStore validé contenant les preuves structurées avec leurs références documentaires vérifiées. Cette séparation garantit que les décisions sont traçables et reproductibles à partir des seules preuves retenues.
+
+\section{Données, sources et licences}
+
+\subsection{Données utilisées}
+
+Toutes les données proviennent du kit officiel HackShield :
+
+\begin{itemize}
+    \item \textbf{Dossiers synthétiques} : \texttt{data/synthetic-dataset/claims.json} (4 cas)
+    \item \textbf{Polices synthétiques} : \texttt{data/synthetic-dataset/policies.json}
+    \item \textbf{Contrat} : \texttt{data/synthetic-dataset/contracts/auto-policy-synthetic.md}
+    \item \textbf{Dossier de démonstration} : \texttt{data/sample-claim/} (formulaire + devis + images SVG)
+\end{itemize}
+
+\subsection{Source et licence}
+
+Kit officiel :
+\begin{center}
+\small\url{https://github.com/BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}
+\end{center}
+
+Les données synthétiques sont fournies pour démonstration et développement. Aucune donnée personnelle réelle, aucune immatriculation, aucune signature.
+
+\subsection{VehiDE}
+
+Le dataset VehiDE (images de dommages automobiles) est recommandé dans le kit mais \textbf{n'a pas été téléchargé ni utilisé} dans ce prototype. Aucune analyse d'image n'est implémentée. Les fichiers SVG du dossier de démonstration sont affichés mais non analysés.
+
+\section{Modèles, algorithmes et technologies}
+
+\subsection{Stack technique}
+
+\begin{itemize}
+    \item \textbf{Langage} : Python 3.11+
+    \item \textbf{Modèles de données} : Pydantic (validation stricte, sérialisation JSON)
+    \item \textbf{Arithmétique exacte} : \texttt{decimal.Decimal} pour les montants
+    \item \textbf{Parsing PDF} : \texttt{pypdf} (extraction texte natif, sans OCR)
+    \item \textbf{API externe} : OpenAI SDK (Responses API, schéma structuré)
+    \item \textbf{Interface} : Streamlit (sélection cas, upload, affichage)
+    \item \textbf{Tests} : pytest (120 tests unitaires et intégration)
+    \item \textbf{Génération PDF} : ReportLab (lettres de décision)
+\end{itemize}
+
+\subsection{Extraction documentaire}
+
+\textbf{Mode local :} parsing direct des libellés connus (\texttt{Montant total TTC}, \texttt{Date du devis}). Résultat déterministe, aucun appel API, latence inférieure à 10 ms.
+
+\textbf{Mode live (optionnel) :} OpenAI Responses API avec schéma JSON strict demandant date, montant et citation exacte du texte source. Timeout 30s, 2 retries, budget applicatif vérifié avant envoi. Le texte PDF extrait est transmis ; aucun contenu sensible ne doit être utilisé en production.
+
+\subsection{Détection de contradictions}
+
+Deux signaux de risque supportés :
+
+\begin{enumerate}
+    \item \textbf{Écart de montant} : montant déclaré $\neq$ montant devis (tolérance 0,01 EUR)
+    \item \textbf{Devis antérieur} : date du devis antérieure à la date du sinistre
+\end{enumerate}
+
+\textbf{Poids heuristique :}
+\begin{itemize}
+    \item 1 contradiction : 0,45 → \texttt{fraud\_risk=medium}
+    \item 2 contradictions : 0,90 → \texttt{fraud\_risk=high} → \texttt{route=fraud\_review}
+\end{itemize}
+
+Ces poids sont documentés et \textbf{ne sont pas des probabilités calibrées}. Un score de 0 avec \texttt{assessment\_status=incomplete} ne signifie pas un risque faible établi.
+
+\subsection{Moteur de décision}
+
+Le moteur (\texttt{src/decision.py}, 426 lignes) est déterministe et déconnecté de l'API. Il charge les clauses réelles du contrat synthétique via regex \texttt{\textasciicircum\#\# Clause (C-\textbackslash d\{2\})} et vérifie :
+
+\begin{itemize}
+    \item Période de couverture (police valide à la date du sinistre)
+    \item Type d'événement couvert (\texttt{collision\_damage}, \texttt{theft}, \texttt{glass})
+    \item Exclusions (C-02 : panne mécanique sans collision)
+    \item Preuves requises (C-03 : description + preuve raisonnable)
+    \item Contradictions (C-04 : revue fraude nécessaire)
+    \item Franchise (C-05 : montant éligible = \texttt{max(0, devis - franchise)})
+\end{itemize}
+
+\textbf{Priorité de routage :}
+\begin{enumerate}
+    \item \texttt{fraud\_risk=high} → \texttt{fraud\_review}
+    \item Blockers présents OU \texttt{fraud\_risk} medium/unknown OU \texttt{coverage=undetermined} → \texttt{human\_review}
+    \item Sinon → \texttt{automatic}
+\end{enumerate}
+
+\section{Modifications du starter}
+
+\subsection{Structure ajoutée}
+
+Le kit starter fournit les schémas JSON et les consignes d'évaluation. L'implémentation Alpha Tech ajoute :
+
+\begin{itemize}
+    \item \textbf{Modèles Pydantic} : \texttt{Evidence}, \texttt{EvidenceStore}, \texttt{Decision}, \texttt{Condition} avec validation stricte
+    \item \textbf{Intake protégé} : limites de taille, validation types, lookup police
+    \item \textbf{Extraction locale + live} : parsing TXT/PDF natif + client Responses borné
+    \item \textbf{Registre de clauses} : \texttt{src/policy.py} parse le contrat markdown fourni
+    \item \textbf{Moteur de décision} : 426 lignes, offline, conditions tracées, citations validées
+    \item \textbf{Pipeline de réévaluation} : ajout/remplacement pièces, historique, détection cycles
+    \item \textbf{Interface Streamlit} : sélection, upload, affichage preuves/décision, export JSON/lettre
+    \item \textbf{120 tests} : unitaires, intégration, edge cases, 100\% exactitude sur 4 cas publics
+    \item \textbf{Scripts d'évaluation} : \texttt{scripts/evaluate.py} (métriques), \texttt{scripts/report.py} (PDF)
+\end{itemize}
+
+\subsection{Respect du contrat starter}
+
+\begin{itemize}
+    \item EvidenceStore conforme : \texttt{claim\_id}, \texttt{domain}, \texttt{evidences}, \texttt{fraud}, \texttt{consistency}
+    \item Champs preuve : \texttt{evidence\_id}, \texttt{source\_type}, \texttt{source\_ref}, \texttt{claim}, \texttt{confidence}
+    \item Aucune logique par \texttt{claim\_id} : le moteur ne connaît pas les identifiants des cas
+    \item Citations validées : preuves et clauses citées doivent exister
+    \item Arbitre aveugle : vérifié par test unitaire supprimant les pièces brutes
+\end{itemize}
+
+\section{Protocole expérimental et cas de test}
+
+\subsection{Protocole}
+
+\textbf{Jeu d'évaluation :} 4 cas publics synthétiques (\texttt{data/synthetic-dataset/}) avec labels de référence (\texttt{expected-results.json}). Ces cas sont des \textbf{cas de développement}, pas un jeu de validation indépendant.
+
+\textbf{Extraction :} locale déterministe (aucun appel API), latence inférieure à 10 ms par cas.
+
+\textbf{Exécution :} chaque cas traité une fois, résultats dans \texttt{results/CLM-SYN-*.json}.
+
+\textbf{Métriques calculées :}
+\begin{itemize}
+    \item Exactitude couverture : \texttt{coverage} observé vs attendu
+    \item Exactitude routage : \texttt{route} observé vs attendu
+    \item Présence clauses requises : les clauses citées contiennent les clauses attendues
+    \item Validité citations preuves : tous les \texttt{cited\_evidence\_ids} existent
+    \item Extraction annotée : exact match des 9 champs annotés du devis réutilisé
+\end{itemize}
+
+\subsection{Cas de test}
+
+\begin{longtable}{@{}p{2.7cm}p{6.2cm}p{6.2cm}@{}}
+\toprule
+\textbf{Cas} & \textbf{Scénario} & \textbf{Résultat attendu} \\
+\midrule
+\endhead
+CLM-SYN-001 & Collision latérale, devis cohérent, police valide & \texttt{covered}, \texttt{automatic}, C-01 + C-05, montant 1550 EUR \\
+\midrule
+CLM-SYN-002 & Collision frontale, devis manquant & \texttt{undetermined}, \texttt{human\_review}, C-03 \\
+\midrule
+CLM-SYN-003 & Dommage important, montant élevé, contradictions temporelles et financières & \texttt{undetermined}, \texttt{fraud\_review}, C-01 + C-04, score 0,9 \\
+\midrule
+CLM-SYN-004 & Panne mécanique sans collision & \texttt{not\_covered}, \texttt{automatic}, C-02 \\
+\bottomrule
+\end{longtable}
+
+\subsection{Tests unitaires supplémentaires}
+
+23 tests dans \texttt{tests/test\_decision.py} couvrent :
+
+\begin{itemize}
+    \item Police expirée → \texttt{not\_covered}
+    \item Montant zéro ou inférieur à la franchise → \texttt{eligible\_amount\_eur = "0.00"}
+    \item IDs dupliqués → erreur validation
+    \item Citations inventées → erreur validation
+    \item Dates invalides (non ISO) → blocage qualité, pas signal fraude
+    \item Montants équivalents (1850 vs 1850.00) → pas de signal fraude
+    \item Clause manquante → \texttt{human\_review}
+    \item Échec extraction → \texttt{assessment\_status=incomplete}, \texttt{human\_review}
+\end{itemize}
+
+64 tests pipeline + 10 tests UI + 1 test évaluation = \textbf{120 tests au total, 0 échec}.
+
+\section{Résultats et évaluation des métriques}
+
+\needspace{12\baselineskip}
+\needspace{14\baselineskip}
+\subsection{Résultats des 4 cas synthétiques}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lllll}
+\toprule
+\textbf{Cas} & \textbf{Couverture} & \textbf{Route} & \textbf{Fraude} & \textbf{Clauses} \\
+\midrule
+001 & covered & automatic & low (0.0) & C-01, C-05 \\
+002 & undetermined & human\_review & unknown (0.0) & C-01, C-03 \\
+003 & undetermined & fraud\_review & high (0.9) & C-01, C-04 \\
+004 & not\_covered & automatic & low (0.0) & C-02 \\
+\bottomrule
+\end{tabular}
+\caption{Résultats observés sur les 4 cas publics (mode local)}
+\end{table}
+
+\needspace{12\baselineskip}
+\subsection{Métriques d'exactitude}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Métrique} & \textbf{Valeur} \\
+\midrule
+Exactitude couverture & 100\% (4/4) \\
+Exactitude routage & 100\% (4/4) \\
+Clauses requises présentes & 100\% (4/4) \\
+Citations preuves valides & 100\% (toutes résolues) \\
+Erreurs décisions automatiques & 0 \\
+Taux de revue (humaine + fraude) & 50\% (2/4) \\
+\midrule
+Extraction annotée (exact match) & 100\% (9/9 champs) \\
+Documents uniques annotés & 1 (devis réutilisé) \\
+\bottomrule
+\end{tabular}
+\caption{Métriques locales sur les 4 cas publics}
+\end{table}
+
+\subsection{Latence et coût}
+
+\textbf{Mode local :}
+\begin{itemize}
+    \item Latence moyenne : 4,3 ms par cas
+    \item P95 : 7,0 ms (n=4 trop petit pour estimation fiable)
+    \item Coût API : 0 USD
+\end{itemize}
+
+\textbf{Mode live (si activé) :}
+\begin{itemize}
+    \item Latence : 1--5 s par document selon modèle/charge
+    \item Coût estimé : dépend du fournisseur et du modèle configurés
+    \item Budget applicatif vérifié avant envoi
+\end{itemize}
+
+\subsection{Limitations des métriques}
+
+\begin{itemize}
+    \item \textbf{Pas de jeu de validation indépendant} : les 4 cas publics sont des cas de développement
+    \item \textbf{Pas de labels de fraude adjugés} : aucune précision/rappel/F1 de fraude revendiquée
+    \item \textbf{Extraction annotée limitée} : 1 seul document (devis), 9 champs
+    \item \textbf{Pas de généralisation prouvée} : résultats valides uniquement sur ces 4 cas
+\end{itemize}
+
+\section{Exemples de prédictions}
+
+\subsection{Exemple de prédiction correcte (CLM-SYN-001)}
+
+\textbf{Entrée :}
+\begin{itemize}
+    \item Formulaire : collision latérale, 2026-11-17, 1850 EUR
+    \item Devis : 1850 EUR TTC, daté 2026-11-18
+    \item Police : collision\_damage couverte, franchise 300 EUR
+\end{itemize}
+
+\textbf{Sortie :}
+\begin{itemize}
+    \item \texttt{coverage}: \texttt{covered}
+    \item \texttt{route}: \texttt{automatic}
+    \item \texttt{fraud\_risk}: \texttt{low}, \texttt{fraud\_score}: 0.0
+    \item \texttt{eligible\_amount\_eur}: \texttt{"1550.00"} (1850 - 300)
+    \item \texttt{cited\_clauses}: \texttt{["C-01", "C-05"]}
+    \item \texttt{explanation}: "Collision couverte. Montant éligible : 1850 EUR moins franchise 300 EUR."
+\end{itemize}
+
+\textbf{Verdict :} conforme au label attendu.
+
+\subsection{Exemple de revue humaine (CLM-SYN-002)}
+
+\textbf{Entrée :}
+\begin{itemize}
+    \item Formulaire : collision frontale, 2026-11-20, 4200 EUR
+    \item Devis : \textbf{manquant}
+    \item Police : collision\_damage couverte, franchise 500 EUR
+\end{itemize}
+
+\textbf{Sortie :}
+\begin{itemize}
+    \item \texttt{coverage}: \texttt{undetermined}
+    \item \texttt{route}: \texttt{human\_review}
+    \item \texttt{fraud\_risk}: \texttt{unknown}, \texttt{assessment\_status}: \texttt{incomplete}
+    \item \texttt{blockers}: \texttt{["Provide a repair estimate amount."]}
+    \item \texttt{cited\_clauses}: \texttt{["C-01", "C-03"]}
+    \item \texttt{explanation}: "Coverage remains undetermined pending human review."
+\end{itemize}
+
+\textbf{Verdict :} conforme ; les preuves insuffisantes orientent vers un humain sans inventer de résultat.
+
+\subsection{Exemple de revue fraude (CLM-SYN-003)}
+
+\textbf{Entrée :}
+\begin{itemize}
+    \item Formulaire : collision nocturne, 2026-11-25, 9800 EUR
+    \item Devis : 1850 EUR TTC, daté \textbf{2026-11-18} (antérieur !)
+    \item Police : collision\_damage couverte, franchise 750 EUR
+\end{itemize}
+
+\textbf{Contradictions détectées :}
+\begin{enumerate}
+    \item Montant déclaré (9800) $\neq$ montant devis (1850) → signal 1, poids 0,45
+    \item Date devis (2026-11-18) antérieure à la date du sinistre (2026-11-25) → signal 2, poids 0,45
+\end{enumerate}
+
+\textbf{Sortie :}
+\begin{itemize}
+    \item \texttt{coverage}: \texttt{undetermined}
+    \item \texttt{route}: \texttt{fraud\_review}
+    \item \texttt{fraud\_risk}: \texttt{high}, \texttt{fraud\_score}: 0.9
+    \item \texttt{fraud\_signals}: écart de montant et devis antérieur au sinistre
+    \item \texttt{cited\_clauses}: C-01, C-04
+    \item \texttt{blockers}: 3 (écart montant, devis antérieur, signaux nécessitent investigation)
+\end{itemize}
+
+\textbf{Verdict :} conforme, contradictions matérielles orientent vers investigation \textbf{sans accuser de fraude}.
+
+\subsection{Exemple d'exclusion (CLM-SYN-004)}
+
+\textbf{Entrée :}
+\begin{itemize}
+    \item Formulaire : \texttt{mechanical\_failure}, 2026-11-28, 3100 EUR
+    \item Police : \texttt{third\_party\_liability} uniquement
+\end{itemize}
+
+\textbf{Sortie :}
+\begin{itemize}
+    \item \texttt{coverage}: \texttt{not\_covered}
+    \item \texttt{route}: \texttt{automatic}
+    \item \texttt{cited\_clauses}: \texttt{["C-02"]}
+    \item \texttt{explanation}: "Mechanical failure without an insured collision is excluded from collision\_damage coverage."
+\end{itemize}
+
+\textbf{Verdict :} conforme, exclusion claire citant la clause exacte.
+
+\subsection{Exemple d'erreur (aucune dans les 4 cas)}
+
+Tous les 4 cas publics ont produit les décisions attendues. Aucun faux positif, aucun faux négatif observé sur ce jeu de développement.
+
+\section{Performance de détection de fraude}
+
+\subsection{Limitations}
+
+Les labels de référence (\texttt{expected-results.json}) fournissent des \texttt{fraud\_risk} indicatifs (\texttt{low}, \texttt{high}, \texttt{unknown}) mais \textbf{ne sont pas des labels de fraude adjugés}.
+
+\textbf{Aucune métrique de précision/rappel/F1 de fraude n'est calculée} faute de ground truth établi. Le score de 0,9 sur CLM-SYN-003 déclenche correctement une revue d'investigation, mais ne prouve pas que le dossier est frauduleux.
+
+\subsection{Signaux de risque détectés}
+
+Sur les 4 cas publics :
+\begin{itemize}
+    \item 3 cas sans signal de risque (001, 002, 004) : \texttt{fraud\_risk=low} ou \texttt{unknown}
+    \item 1 cas avec 2 contradictions (003) : \texttt{fraud\_risk=high}, \texttt{fraud\_review}
+    \item Taux de fausses alertes : 0\% (aucun cas normal orienté vers fraude)
+    \item Taux de détection : 100\% (1/1 cas suspect détecté)
+\end{itemize}
+
+\textbf{Ces chiffres sont valides uniquement sur 4 cas de développement et ne prouvent pas la généralisation.}
+
+\section{Exactitude de décision et taux de revue humaine}
+
+\needspace{12\baselineskip}
+\subsection{Exactitude de décision}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Métrique} & \textbf{Valeur} & \textbf{Cas} \\
+\midrule
+Couverture correcte & 100\% & 4/4 \\
+Routage correct & 100\% & 4/4 \\
+Montant éligible correct & 100\% & 1/1 (cas 001) \\
+Clauses requises présentes & 100\% & 4/4 \\
+\bottomrule
+\end{tabular}
+\caption{Exactitude sur les 4 cas publics}
+\end{table}
+
+\needspace{10\baselineskip}
+\subsection{Taux de revue humaine}
+
+\begin{itemize}
+    \item \textbf{Automatique} : 2/4 (50\%) — cas 001, 004
+    \item \textbf{Revue humaine} : 1/4 (25\%) — cas 002
+    \item \textbf{Revue fraude} : 1/4 (25\%) — cas 003
+    \item \textbf{Taux total de revue} : 2/4 (50\%)
+\end{itemize}
+
+Les cas orientés vers revue humaine présentent soit des preuves manquantes (002), soit des contradictions matérielles (003). Aucun cas ambigu n'a été automatisé.
+
+\section{Temps de traitement, coût estimé et limitations}
+
+\subsection{Temps de traitement}
+
+\textbf{Mode local (déterministe) :}
+\begin{itemize}
+    \item Intake + validation : moins de 1 ms
+    \item Extraction TXT/PDF : 1--5 ms par document
+    \item Moteur de décision : moins de 1 ms
+    \item \textbf{Total moyen} : 4,3 ms par dossier (1 formulaire + 1 document)
+\end{itemize}
+
+\textbf{Mode live (OpenAI Responses) :}
+\begin{itemize}
+    \item Latence réseau + inférence : 1--5 s par document
+    \item Timeout configuré : 30 s par tentative, 2 retries
+    \item \textbf{Total} : 1--10 s selon charge et modèle
+\end{itemize}
+
+\subsection{Coût estimé}
+
+\textbf{Mode local :} 0 USD (aucun appel API).
+
+\textbf{Mode live (exemple avec tarifs OpenAI gpt-4o) :}
+\begin{itemize}
+    \item Document 2000 tokens : \$0,0025 input + \$0,015 output (150 tokens)
+    \item Coût par dossier : \$0,0025--0,005
+    \item 1000 dossiers : \$2,50--5,00
+\end{itemize}
+
+\textbf{Note :} les tarifs Xingchi peuvent différer. Le prototype vérifie le budget applicatif configuré avant chaque appel.
+
+\subsection{Limitations du système}
+
+\begin{enumerate}
+    \item \textbf{Modalités} : formulaire + document uniquement (pas d'image/audio)
+    \item \textbf{Contrat} : clauses C-01 à C-05 codées, pas de RAG vectoriel
+    \item \textbf{Extraction} : libellés connus en local, dépend du schéma live
+    \item \textbf{Fraude} : heuristique simple (2 signaux), pas de ML calibré
+    \item \textbf{Échelle} : en mémoire, pas de base de données persistante
+    \item \textbf{Sécurité} : pas d'authentification, pas de chiffrement
+    \item \textbf{Réglementaire} : prototype seulement, pas de validation juridique
+    \item \textbf{Généralisation} : 4 cas de développement, pas d'évaluation indépendante
+\end{enumerate}
+
+\section{Défis rencontrés et améliorations futures}
+
+\subsection{Défis techniques}
+
+\begin{enumerate}
+    \item \textbf{Validation documentaire} : vérifier les pointeurs JSON et les lignes de documents sans accès aux pièces brutes dans le moteur.
+    \item \textbf{Réévaluation} : préserver les originaux et les contradictions lors de remplacements successifs, détecter les cycles.
+    \item \textbf{Citations traçables} : garantir que chaque clause et preuve citée existe réellement et est chargée.
+    \item \textbf{Extraction live} : gérer timeouts, refus, sorties incomplètes, quotas épuisés sans repli silencieux.
+    \item \textbf{Budget applicatif} : réserver le coût avant appel, ajuster avec l'usage retourné, bloquer les dépassements.
+\end{enumerate}
+
+\subsection{Améliorations futures}
+
+\begin{enumerate}
+    \item \textbf{Vision} : intégrer VehiDE pour analyse réelle des dommages photographiés.
+    \item \textbf{OCR} : supporter les documents scannés (PDF images, photos de devis).
+    \item \textbf{Audio} : transcrire et analyser les enregistrements de déclaration.
+    \item \textbf{RAG vectoriel} : rechercher les clauses pertinentes dans des contrats arbitraires.
+    \item \textbf{ML calibré} : entraîner un modèle de fraude avec labels adjugés, précision/rappel mesurés.
+    \item \textbf{Base de données} : PostgreSQL + historique durable, workflow d'approbation humaine.
+    \item \textbf{API REST} : FastAPI + authentification + rate limiting.
+    \item \textbf{Orchestration parallèle} : traiter formulaire/document/images en parallèle.
+    \item \textbf{Tableau de bord} : métriques temps réel, monitoring des décisions, faux positifs.
+    \item \textbf{Évaluation indépendante} : jeu de validation gelé, non utilisé pour développement.
+\end{enumerate}
+
+\section{Conclusion}
+
+Le prototype VeriClaim démontre un traitement automatisé de sinistres automobiles avec traçabilité complète. Sur les 4 cas synthétiques fournis, le système atteint 100\% d'exactitude en couverture et routage, détecte les contradictions matérielles, et oriente correctement les cas ambigus vers revue humaine.
+
+Les limitations sont clairement documentées : pas d'analyse d'image, pas de ML calibré, 4 cas de développement non représentatifs d'une généralisation. Le moteur reste déterministe et aveugle aux pièces brutes, garantissant la reproductibilité des décisions à partir des seules preuves structurées.
+
+L'architecture modulaire permet d'étendre le système vers vision, OCR, audio, RAG vectoriel et ML de fraude calibré. Les 120 tests unitaires et d'intégration couvrent les edge cases et garantissent la stabilité du moteur de décision.
+
+\textbf{Prêt pour démonstration et évaluation finale.}
+
+\end{document}

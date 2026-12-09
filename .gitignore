@@ -16,3 +16,8 @@ participants-email-list*.txt
 data/vehide/*
 !data/vehide/README.md
 uploads/
+# LaTeX build artifacts
+*.aux
+*.out
+*.toc
+*.synctex.gz
