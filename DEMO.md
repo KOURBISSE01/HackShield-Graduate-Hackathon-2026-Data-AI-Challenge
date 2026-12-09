@@ -58,7 +58,7 @@ Enregistrées, non analysées. L'interface affiche un avertissement explicite `u
 ## Plan B
 
 - **Port occupé** : `streamlit run app.py --server.port 8602`.
-- **Pas de navigateur** : `python -m scripts.evaluate` puis montrer `results/*.json` et `results/report.pdf`.
+- **Pas de navigateur** : `python -m scripts.evaluate` puis montrer `results/*.json` et `reports/RAPPORT_ALPHA_TECH_FINAL.pdf`.
 - **Question sur un cas précis** : `results/CLM-SYN-00X.json` contient `store`, `decision`, `issues`, `history` complets.
 - **App qui ne démarre pas** : `pip install -e '.[test]'` puis relancer ; les dépendances sont déclarées dans `pyproject.toml`.
 

@@ -70,10 +70,9 @@ Ce contrôle fait un vrai appel sur le premier cas synthétique, écrit `results
 ```sh
 pytest -q tests/test_decision.py tests/test_pipeline.py tests/test_ui.py --junitxml=results/tests.xml
 python -m scripts.evaluate
-python -m scripts.report
 ```
 
-`results/evaluation.json` contient les mesures locales et chaque résultat détaillé : couverture/routage, matrice de routage, erreurs automatiques, taux de dossiers bloqués, résolution documentaire et exact match des champs annotés dans `data/synthetic-dataset/extraction-labels.json`. `results/example-decision.json` est la sortie complète du premier cas fourni. L'annotation porte sur un seul devis réutilisé : le nombre de champs n'est pas un nombre de documents indépendants. `results/report.pdf` est généré à partir des mesures existantes, du résultat live s'il existe et du rapport pytest. Compléter les identités autorisées avant remise privée. Les quatre cas publics sont des cas de développement, **pas un jeu indépendant**. Aucune précision/rappel/F1 de fraude n'est revendiquée sans labels de fraude établis.
+`results/evaluation.json` contient les mesures locales et chaque résultat détaillé : couverture/routage, matrice de routage, erreurs automatiques, taux de dossiers bloqués, résolution documentaire et exact match des champs annotés dans `data/synthetic-dataset/extraction-labels.json`. `results/example-decision.json` est la sortie complète du premier cas fourni. L'annotation porte sur un seul devis réutilisé : le nombre de champs n'est pas un nombre de documents indépendants. `python -m scripts.report` produit un PDF de synthèse local (non versionné) à partir des mesures existantes, du résultat live s'il existe et du rapport pytest ; la remise écrite est dans `reports/`. Compléter les identités autorisées avant remise privée. Les quatre cas publics sont des cas de développement, **pas un jeu indépendant**. Aucune précision/rappel/F1 de fraude n'est revendiquée sans labels de fraude établis.
 
 ## Résultat et traçabilité
 
