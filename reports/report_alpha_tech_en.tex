@@ -84,7 +84,7 @@ Email & \texttt{aymane.kourbisse-etu@etu.univh2c.ma} \\
 \toprule
 \textbf{GitHub Repository} & \small\href{https://github.com/KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}{KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge} \\
 \textbf{Branch} & \texttt{BRANCH\_Alpha-Tech} \\
-\textbf{Commit} & \texttt{bafc6fa} \\
+\textbf{Commit} & \texttt{b75b454} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -210,7 +210,7 @@ The VehiDE dataset (automobile damage images) is recommended in the kit but \tex
     \item \textbf{PDF parsing}: \texttt{pypdf} (native text extraction, no OCR)
     \item \textbf{External API}: OpenAI SDK (Responses API, structured schema)
     \item \textbf{Interface}: Streamlit (case selection, upload, display)
-    \item \textbf{Tests}: pytest (128 unit and integration tests)
+    \item \textbf{Tests}: pytest (130 unit and integration tests)
     \item \textbf{PDF generation}: ReportLab (decision letters)
 \end{itemize}
 
@@ -271,7 +271,7 @@ The starter kit provides JSON schemas and evaluation guidelines. The Alpha Tech 
     \item \textbf{Decision engine}: 426 lines, offline, traced conditions, validated citations
     \item \textbf{Reassessment pipeline}: document addition/replacement, history, cycle detection
     \item \textbf{Streamlit interface}: selection, upload, evidence/decision display, JSON/letter export
-    \item \textbf{128 tests}: unit, integration, edge cases; 4/4 reference decisions matched on the public cases
+    \item \textbf{130 tests}: unit, integration, edge cases; 4/4 reference decisions matched on the public cases
     \item \textbf{Evaluation scripts}: \texttt{scripts/evaluate.py} (metrics), \texttt{scripts/report.py} (PDF)
 \end{itemize}
 
@@ -336,7 +336,7 @@ CLM-SYN-004 & Mechanical failure without collision & \texttt{not\_covered}, \tex
     \item Extraction failure → \texttt{assessment\_status=incomplete}, \texttt{human\_review}
 \end{itemize}
 
-45 decision tests + 72 pipeline tests + 10 UI tests + 1 evaluation test = \textbf{128 total tests, 0 failures}.
+46 decision tests + 73 pipeline tests + 10 UI tests + 1 evaluation test = \textbf{130 total tests, 0 failures}.
 
 \section{Results and Metric Evaluation}
 
@@ -393,8 +393,8 @@ one document (the estimate) reused across cases, so nine fields is not nine inde
 
 \textbf{Local mode:}
 \begin{itemize}
-    \item Mean latency: 2.3 ms per case
-    \item P95: 3.7 ms (n=4 too small for reliable estimate)
+    \item Mean latency: 2.1 ms per case
+    \item P95: 2.5 ms (n=4 too small for reliable estimate)
     \item API cost: 0 USD
 \end{itemize}
 
@@ -558,7 +558,7 @@ Cases routed to human review present either missing evidence (002) or material c
     \item Intake + validation: under 1 ms
     \item TXT/PDF extraction: 1--5 ms per document
     \item Decision engine: under 1 ms
-    \item \textbf{Total mean}: 2.3 ms per claim (1 form + 1 document)
+    \item \textbf{Total mean}: 2.1 ms per claim (1 form + 1 document)
 \end{itemize}
 
 \textbf{Live mode (OpenAI Responses):}
@@ -627,7 +627,7 @@ The VeriClaim prototype demonstrates automated automobile claim processing with 
 
 Limitations are clearly documented: no image analysis, no calibrated ML, 4 development cases not representative of generalization. The engine remains deterministic and blind to raw attachments, guaranteeing decision reproducibility from structured evidence alone.
 
-The modular architecture allows extending the system toward vision, OCR, audio, vector RAG, and calibrated fraud ML. The 128 unit and integration tests cover edge cases and ensure decision engine stability.
+The modular architecture allows extending the system toward vision, OCR, audio, vector RAG, and calibrated fraud ML. The 130 unit and integration tests cover edge cases and ensure decision engine stability.
 
 \textbf{Ready for demonstration and final evaluation.}
 

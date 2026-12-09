@@ -33,7 +33,7 @@ Ne pas lancer le mode `live` pendant la démo. Le fournisseur configuré répond
 | 4:00–5:00 | Cas 003, **Run assessment** | `undetermined` + `fraud_review`, score **0,90**. Deux signaux : écart montant, devis antérieur au sinistre. Phrase à dire : « signal d'investigation, pas une accusation ». |
 | 5:00–6:00 | Cas 003, « Reassessment » | Ajouter un document ou remplacer une pièce par son SHA-256, puis **Reassess claim**. Montrer « Assessment history · before / after » : la contradiction précédente reste visible. |
 | 6:00–6:30 | Cas 004 | `not_covered` + `automatic`, clause **C-02** (panne mécanique hors collision). |
-| 6:30–7:30 | PDF page 5, puis `results/evaluation.json` | 4/4 couverture, 4/4 routage, 0 erreur automatique, 128 tests. Insister : 4 cas de développement, pas un jeu de validation ; 4/4 avec n=4 donne un intervalle à 95% de 39,8–100%. |
+| 6:30–7:30 | PDF page 5, puis `results/evaluation.json` | 4/4 couverture, 4/4 routage, 0 erreur automatique, 130 tests. Insister : 4 cas de développement, pas un jeu de validation ; 4/4 avec n=4 donne un intervalle à 95% de 39,8–100%. |
 
 ## Réponses aux questions probables
 
