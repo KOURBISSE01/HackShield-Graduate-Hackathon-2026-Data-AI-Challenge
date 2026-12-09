@@ -70,13 +70,9 @@ def _lines(title: str, values: list[str], empty: str) -> None:
     for value in values:
         st.text(value)
 
-def _banner(color: str, background: str, message: str) -> None:
+def _banner(css_class: str, message: str) -> None:
     """Single-line status banner; keeps metric values machine-readable."""
-    st.markdown(
-        f'<div style="border-left:4px solid {color};background:{background};'
-        f'padding:10px 14px;border-radius:4px;margin:4px 0 12px 0;">{message}</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown(f'<div class="banner {css_class}">{message}</div>', unsafe_allow_html=True)
 
 
 def _clause_texts() -> dict[str, str]:
@@ -119,17 +115,17 @@ def _show_result(result: RunResult) -> None:
     if st.session_state.vc_error:
         st.warning("Latest attempt failed. The result below is the last successful assessment, not the failed attempt.")
     if decision.route == "fraud_review":
-        _banner("#b45309", "#fffbeb", f"🔎 Fraud review required — risk {decision.fraud_risk} "
+        _banner("banner-warning", f"🔎 Fraud review required — risk {decision.fraud_risk} "
                 f"(score {decision.fraud_score:.2f}). Signals require investigation; "
                 "they are not a finding of fraud.")
     elif decision.route == "human_review":
-        _banner("#b45309", "#fffbeb",
+        _banner("banner-warning",
                 "👤 Human review required — the claim cannot be decided automatically.")
     elif decision.coverage == "covered":
-        _banner("#15803d", "#f0fdf4",
+        _banner("banner-success",
                 "🟢 Covered — decided automatically from the validated evidence.")
     elif decision.coverage == "not_covered":
-        _banner("#b91c1c", "#fef2f2",
+        _banner("banner-error",
                 "🔴 Not covered — an exclusion or policy condition applies.")
     columns = st.columns(4)
     columns[0].metric("Coverage", decision.coverage)
@@ -206,6 +202,73 @@ def _show_result(result: RunResult) -> None:
 
 def main() -> None:
     st.set_page_config(page_title="VeriClaim · synthetic claim review", layout="wide")
+    # Inject cohesive CSS system
+    st.markdown("""
+    <style>
+        /* Status banners - semantic colors */
+        .banner {
+            border-radius: 4px;
+            padding: 10px 14px;
+            margin: 4px 0 12px 0;
+            font-weight: 500;
+        }
+        .banner-success {
+            border-left: 4px solid #15803d;
+            background: #f0fdf4;
+            color: #15803d;
+        }
+        .banner-warning {
+            border-left: 4px solid #b45309;
+            background: #fffbeb;
+            color: #b45309;
+        }
+        .banner-error {
+            border-left: 4px solid #b91c1c;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        /* Source links */
+        .source-link {
+            color: #0366d6;
+            text-decoration: none;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 0.9em;
+        }
+        .source-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Clause expanders */
+        .stExpander {
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+        }
+        
+        /* Evidence cards */
+        .evidence-card {
+            background: #f6f8fa;
+            border-left: 3px solid #0366d6;
+            padding: 12px;
+            border-radius: 4px;
+            margin: 8px 0;
+        }
+        
+        /* Tables */
+        .stDataFrame {
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        /* Metrics */
+        [data-testid="stMetricValue"] {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+    </style>
+    """, unsafe_allow_html=True)
+    
+
     st.title("VeriClaim · evidence-led claim review")
     st.info("Synthetic demonstration data only. Local extraction is deterministic, not live GPT or image recognition. Live mode is a separate, explicitly configured API path.")
     source = st.radio("Claim input", ["Synthetic fixture", "Upload claim JSON"], key="claim_source")
