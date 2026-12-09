@@ -84,7 +84,7 @@ Email & \texttt{aymane.kourbisse-etu@etu.univh2c.ma} \\
 \toprule
 \textbf{GitHub Repository} & \small\href{https://github.com/KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}{KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge} \\
 \textbf{Branch} & \texttt{BRANCH\_Alpha-Tech} \\
-\textbf{Commit} & \texttt{28b5442} \\
+\textbf{Commit} & \texttt{c803e52} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -210,7 +210,7 @@ The VehiDE dataset (automobile damage images) is recommended in the kit but \tex
     \item \textbf{PDF parsing}: \texttt{pypdf} (native text extraction, no OCR)
     \item \textbf{External API}: OpenAI SDK (Responses API, structured schema)
     \item \textbf{Interface}: Streamlit (case selection, upload, display)
-    \item \textbf{Tests}: pytest (120 unit and integration tests)
+    \item \textbf{Tests}: pytest (122 unit and integration tests)
     \item \textbf{PDF generation}: ReportLab (decision letters)
 \end{itemize}
 
@@ -271,7 +271,7 @@ The starter kit provides JSON schemas and evaluation guidelines. The Alpha Tech 
     \item \textbf{Decision engine}: 426 lines, offline, traced conditions, validated citations
     \item \textbf{Reassessment pipeline}: document addition/replacement, history, cycle detection
     \item \textbf{Streamlit interface}: selection, upload, evidence/decision display, JSON/letter export
-    \item \textbf{120 tests}: unit, integration, edge cases, 100\% accuracy on 4 public cases
+    \item \textbf{122 tests}: unit, integration, edge cases; 4/4 reference decisions matched on the public cases
     \item \textbf{Evaluation scripts}: \texttt{scripts/evaluate.py} (metrics), \texttt{scripts/report.py} (PDF)
 \end{itemize}
 
@@ -323,7 +323,7 @@ CLM-SYN-004 & Mechanical failure without collision & \texttt{not\_covered}, \tex
 
 \subsection{Additional Unit Tests}
 
-23 tests in \texttt{tests/test\_decision.py} cover:
+45 tests in \texttt{tests/test\_decision.py} cover:
 
 \begin{itemize}
     \item Expired policy → \texttt{not\_covered}
@@ -336,7 +336,7 @@ CLM-SYN-004 & Mechanical failure without collision & \texttt{not\_covered}, \tex
     \item Extraction failure → \texttt{assessment\_status=incomplete}, \texttt{human\_review}
 \end{itemize}
 
-64 pipeline tests + 10 UI tests + 1 evaluation test = \textbf{120 total tests, 0 failures}.
+45 decision tests + 66 pipeline tests + 10 UI tests + 1 evaluation test = \textbf{122 total tests, 0 failures}.
 
 \section{Results and Metric Evaluation}
 
@@ -365,23 +365,29 @@ CLM-SYN-004 & Mechanical failure without collision & \texttt{not\_covered}, \tex
 
 \begin{table}[h]
 \centering
-\begin{tabular}{lc}
+\begin{tabular}{lcc}
 \toprule
-\textbf{Metric} & \textbf{Value} \\
+\textbf{Metric} & \textbf{Observed} & \textbf{Total} \\
 \midrule
-Coverage accuracy & 100\% (4/4) \\
-Routing accuracy & 100\% (4/4) \\
-Required clauses present & 100\% (4/4) \\
-Valid evidence citations & 100\% (all resolved) \\
-Automatic decision errors & 0 \\
-Review rate (human + fraud) & 50\% (2/4) \\
+Coverage matches reference label & 4 & 4 \\
+Routing matches reference label & 4 & 4 \\
+Required clauses present & 4 & 4 \\
+Cited evidence IDs resolve & all & all \\
+Automatic decision errors & 0 & -- \\
+Review rate (human + fraud) & 2 & 4 \\
 \midrule
-Annotated extraction (exact match) & 66.7\% (6/9 fields) \\
-Unique annotated documents & 1 (reused estimate) \\
+Annotated extraction exact match & 9 fields & 9 fields \\
+Unique annotated documents & 1 & -- \\
 \bottomrule
 \end{tabular}
-\caption{Local metrics on 4 public cases}
+\caption{Observed counts on the 4 public development cases (local mode)}
 \end{table}
+
+\noindent\textbf{Reading these figures:} every row rests on four cases or fewer. 4/4 gives a 95\%
+Clopper--Pearson interval of 39.8--100\%, and the single eligible-amount case gives 2.5--100\%.
+These are consistency checks against the reference labels on development cases, not a measured
+accuracy, and not an estimate of performance on unseen claims. The extraction annotation covers
+one document (the estimate) reused across cases, so nine fields is not nine independent documents.
 
 \subsection{Latency and Cost}
 
@@ -515,31 +521,21 @@ On 4 public cases:
 \begin{itemize}
     \item 3 cases without risk signals (001, 002, 004): \texttt{fraud\_risk=low} or \texttt{unknown}
     \item 1 case with 2 contradictions (003): \texttt{fraud\_risk=high}, \texttt{fraud\_review}
-    \item False alert rate: 0\% (no normal case routed to fraud)
-    \item Detection rate: 100\% (1/1 suspicious case detected)
+    \item False alert rate: 0\% (0/3, 95\% CI 0--71\%)
+    \item Detection rate: 1/1 (95\% CI 2.5--100\%)
 \end{itemize}
 
 \textbf{These figures are valid only on 4 development cases and do not prove generalization.}
 
-\section{Decision Accuracy and Human Review Rate}
+\section{Decision Consistency and Human Review Rate}
 
 \needspace{12\baselineskip}
-\subsection{Decision Accuracy}
+\subsection{Decision Consistency}
 
-\begin{table}[h]
-\centering
-\begin{tabular}{lcc}
-\toprule
-\textbf{Metric} & \textbf{Value} & \textbf{Cases} \\
-\midrule
-Correct coverage & 100\% & 4/4 \\
-Correct routing & 100\% & 4/4 \\
-Correct eligible amount & 100\% & 1/1 (case 001) \\
-Required clauses present & 100\% & 4/4 \\
-\bottomrule
-\end{tabular}
-\caption{Accuracy on 4 public cases}
-\end{table}
+Coverage, routing and clause counts are in the table above. One further check is specific to
+acceptance: the single case with an established eligible amount (CLM-SYN-001) yields exactly
+1550.00 EUR, i.e. 1850 EUR of estimate minus the 300 EUR deductible. One case is a smoke check of
+the arithmetic, not a measured accuracy.
 
 \needspace{10\baselineskip}
 \subsection{Human Review Rate}
@@ -627,11 +623,11 @@ Cases routed to human review present either missing evidence (002) or material c
 
 \section{Conclusion}
 
-The VeriClaim prototype demonstrates automated automobile claim processing with complete traceability. On the 4 provided synthetic cases, the system achieves 100\% accuracy in coverage and routing, detects material contradictions, and correctly routes ambiguous cases to human review.
+The VeriClaim prototype demonstrates automated automobile claim processing with complete traceability. On the 4 provided synthetic cases, the system reproduces all four reference decisions (coverage and routing), detects material contradictions, and correctly routes ambiguous cases to human review. With $n=4$ these are consistency checks on the development set, not a measured generalization accuracy.
 
 Limitations are clearly documented: no image analysis, no calibrated ML, 4 development cases not representative of generalization. The engine remains deterministic and blind to raw attachments, guaranteeing decision reproducibility from structured evidence alone.
 
-The modular architecture allows extending the system toward vision, OCR, audio, vector RAG, and calibrated fraud ML. The 120 unit and integration tests cover edge cases and ensure decision engine stability.
+The modular architecture allows extending the system toward vision, OCR, audio, vector RAG, and calibrated fraud ML. The 122 unit and integration tests cover edge cases and ensure decision engine stability.
 
 \textbf{Ready for demonstration and final evaluation.}
 

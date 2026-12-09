@@ -15,7 +15,7 @@ Ouvrir `http://127.0.0.1:8501`. Garder un terminal ouvert sur le dépôt pour mo
 
 Deux choses à préparer hors écran :
 
-1. Le PDF `RAPPORT_ALPHA_TECH_FINAL.pdf` déjà ouvert (page 5 = figure d'architecture).
+1. Le PDF `reports/RAPPORT_ALPHA_TECH_FINAL.pdf` déjà ouvert (page 5 = figure d'architecture).
 2. Le JSON `results/CLM-SYN-003.json` déjà ouvert dans un éditeur pour montrer la trace complète.
 
 Ne pas lancer le mode `live` sans clé configurée : l'interface l'annonce et refuse. C'est le comportement attendu, pas une panne.
@@ -33,7 +33,7 @@ Ne pas lancer le mode `live` sans clé configurée : l'interface l'annonce et re
 | 4:00–5:00 | Cas 003, **Run assessment** | `undetermined` + `fraud_review`, score **0,90**. Deux signaux : écart montant, devis antérieur au sinistre. Phrase à dire : « signal d'investigation, pas une accusation ». |
 | 5:00–6:00 | Cas 003, « Reassessment » | Ajouter un document ou remplacer une pièce par son SHA-256, puis **Reassess claim**. Montrer « Assessment history · before / after » : la contradiction précédente reste visible. |
 | 6:00–6:30 | Cas 004 | `not_covered` + `automatic`, clause **C-02** (panne mécanique hors collision). |
-| 6:30–7:30 | PDF page 5, puis `results/evaluation.json` | 4/4 couverture, 4/4 routage, 0 erreur automatique, 120 tests. Insister : 4 cas de développement, pas un jeu de validation. |
+| 6:30–7:30 | PDF page 5, puis `results/evaluation.json` | 4/4 couverture, 4/4 routage, 0 erreur automatique, 122 tests. Insister : 4 cas de développement, pas un jeu de validation ; 4/4 avec n=4 donne un intervalle à 95% de 39,8–100%. |
 
 ## Réponses aux questions probables
 

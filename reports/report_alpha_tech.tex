@@ -84,7 +84,7 @@ Email & \texttt{aymane.kourbisse-etu@etu.univh2c.ma} \\
 \toprule
 \textbf{Dépôt GitHub} & \small\href{https://github.com/KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}{KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge} \\
 \textbf{Branche} & \texttt{BRANCH\_Alpha-Tech} \\
-\textbf{Commit} & \texttt{25c8c63} \\
+\textbf{Commit} & \texttt{c803e52} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -271,7 +271,7 @@ Le kit starter fournit les schémas JSON et les consignes d'évaluation. L'impl�
     \item \textbf{Moteur de décision} : 426 lignes, offline, conditions tracées, citations validées
     \item \textbf{Pipeline de réévaluation} : ajout/remplacement pièces, historique, détection cycles
     \item \textbf{Interface Streamlit} : sélection, upload, affichage preuves/décision, export JSON/lettre
-    \item \textbf{122 tests} : unitaires, intégration, edge cases, 100\% exactitude sur 4 cas publics
+    \item \textbf{122 tests} : unitaires, intégration, edge cases ; 4/4 décisions de référence reproduites sur les cas publics
     \item \textbf{Scripts d'évaluation} : \texttt{scripts/evaluate.py} (métriques), \texttt{scripts/report.py} (PDF)
 \end{itemize}
 
@@ -323,7 +323,7 @@ CLM-SYN-004 & Panne mécanique sans collision & \texttt{not\_covered}, \texttt{a
 
 \subsection{Tests unitaires supplémentaires}
 
-23 tests dans \texttt{tests/test\_decision.py} couvrent :
+45 tests dans \texttt{tests/test\_decision.py} couvrent :
 
 \begin{itemize}
     \item Police expirée → \texttt{not\_covered}
@@ -336,7 +336,7 @@ CLM-SYN-004 & Panne mécanique sans collision & \texttt{not\_covered}, \texttt{a
     \item Échec extraction → \texttt{assessment\_status=incomplete}, \texttt{human\_review}
 \end{itemize}
 
-66 tests pipeline + 10 tests UI + 1 test évaluation = \textbf{122 tests au total, 0 échec}.
+45 tests décision + 66 tests pipeline + 10 tests UI + 1 test évaluation = \textbf{122 tests au total, 0 échec}.
 
 \section{Résultats et évaluation des métriques}
 
@@ -365,23 +365,30 @@ CLM-SYN-004 & Panne mécanique sans collision & \texttt{not\_covered}, \texttt{a
 
 \begin{table}[h]
 \centering
-\begin{tabular}{lc}
+\begin{tabular}{lcc}
 \toprule
-\textbf{Métrique} & \textbf{Valeur} \\
+\textbf{Métrique} & \textbf{Observé} & \textbf{Total} \\
 \midrule
-Exactitude couverture & 100\% (4/4) \\
-Exactitude routage & 100\% (4/4) \\
-Clauses requises présentes & 100\% (4/4) \\
-Citations preuves valides & 100\% (toutes résolues) \\
-Erreurs décisions automatiques & 0 \\
-Taux de revue (humaine + fraude) & 50\% (2/4) \\
+Couverture conforme au label de référence & 4 & 4 \\
+Routage conforme au label de référence & 4 & 4 \\
+Clauses requises présentes & 4 & 4 \\
+Citations de preuves résolues & toutes & toutes \\
+Erreurs de décision automatique & 0 & -- \\
+Taux de revue (humaine + fraude) & 2 & 4 \\
 \midrule
-Extraction annotée (exact match) & 100\% (9/9 champs) \\
-Documents uniques annotés & 1 (devis réutilisé) \\
+Extraction annotée, exact match & 9 champs & 9 champs \\
+Documents uniques annotés & 1 & -- \\
 \bottomrule
 \end{tabular}
-\caption{Métriques locales sur les 4 cas publics}
+\caption{Comptes observés sur les 4 cas publics de développement (mode local)}
 \end{table}
+
+\noindent\textbf{Lecture de ces chiffres :} chaque ligne repose sur quatre cas ou moins. 4/4 donne un
+intervalle de Clopper--Pearson à 95\% de 39,8--100\%, et l'unique cas de montant éligible donne
+2,5--100\%. Ce sont des contrôles de cohérence vis-à-vis des labels de référence sur des cas de
+développement, pas une exactitude mesurée, ni une estimation de performance sur des dossiers
+inédits. L'annotation d'extraction porte sur un seul document (le devis) réutilisé entre cas :
+neuf champs ne sont pas neuf documents indépendants.
 
 \subsection{Latence et coût}
 
@@ -515,31 +522,21 @@ Sur les 4 cas publics :
 \begin{itemize}
     \item 3 cas sans signal de risque (001, 002, 004) : \texttt{fraud\_risk=low} ou \texttt{unknown}
     \item 1 cas avec 2 contradictions (003) : \texttt{fraud\_risk=high}, \texttt{fraud\_review}
-    \item Taux de fausses alertes : 0\% (aucun cas normal orienté vers fraude)
-    \item Taux de détection : 100\% (1/1 cas suspect détecté)
+    \item Taux de fausses alertes : 0\% (0/3, IC 95\% 0--71\%)
+    \item Taux de détection : 1/1 (IC 95\% 2,5--100\%)
 \end{itemize}
 
 \textbf{Ces chiffres sont valides uniquement sur 4 cas de développement et ne prouvent pas la généralisation.}
 
-\section{Exactitude de décision et taux de revue humaine}
+\section{Cohérence des décisions et taux de revue humaine}
 
 \needspace{12\baselineskip}
-\subsection{Exactitude de décision}
+\subsection{Cohérence des décisions}
 
-\begin{table}[h]
-\centering
-\begin{tabular}{lcc}
-\toprule
-\textbf{Métrique} & \textbf{Valeur} & \textbf{Cas} \\
-\midrule
-Couverture correcte & 100\% & 4/4 \\
-Routage correct & 100\% & 4/4 \\
-Montant éligible correct & 100\% & 1/1 (cas 001) \\
-Clauses requises présentes & 100\% & 4/4 \\
-\bottomrule
-\end{tabular}
-\caption{Exactitude sur les 4 cas publics}
-\end{table}
+Les comptes de couverture, routage et clauses figurent dans le tableau précédent. Un contrôle
+supplémentaire est propre à l'acceptation : l'unique cas avec un montant éligible établi
+(CLM-SYN-001) donne exactement 1550,00 EUR, soit 1850 EUR de devis moins la franchise de 300 EUR.
+Un cas est un contrôle de l'arithmétique, pas une exactitude mesurée.
 
 \needspace{10\baselineskip}
 \subsection{Taux de revue humaine}
@@ -628,7 +625,7 @@ Les cas orientés vers revue humaine présentent soit des preuves manquantes (00
 
 \section{Conclusion}
 
-Le prototype VeriClaim démontre un traitement automatisé de sinistres automobiles avec traçabilité complète. Sur les 4 cas synthétiques fournis, le système atteint 100\% d'exactitude en couverture et routage, détecte les contradictions matérielles, et oriente correctement les cas ambigus vers revue humaine.
+Le prototype VeriClaim démontre un traitement automatisé de sinistres automobiles avec traçabilité complète. Sur les 4 cas synthétiques fournis, le système reproduit les quatre décisions de référence (couverture et routage), détecte les contradictions matérielles, et oriente correctement les cas ambigus vers revue humaine. Avec $n=4$, il s'agit de contrôles de cohérence sur le jeu de développement, pas d'une exactitude de généralisation mesurée.
 
 Les limitations sont clairement documentées : pas d'analyse d'image, pas de ML calibré, 4 cas de développement non représentatifs d'une généralisation. Le moteur reste déterministe et aveugle aux pièces brutes, garantissant la reproductibilité des décisions à partir des seules preuves structurées.
 

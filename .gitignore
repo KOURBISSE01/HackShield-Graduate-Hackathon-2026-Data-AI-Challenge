@@ -22,3 +22,7 @@ uploads/
 *.toc
 *.synctex.gz
 *.log
+
+# LaTeX intermediate PDFs (deliverables are the RAPPORT_* copies)
+/reports/report_alpha_tech.pdf
+/reports/report_alpha_tech_en.pdf

@@ -90,6 +90,8 @@ Après un premier résultat, ajouter une pièce ou choisir explicitement le docu
 
 ## Données et remise
 
+Rapports écrits (FR + EN) et sources LaTeX : [`reports/`](reports/README.md).
+
 Sources : [kit officiel HackShield](https://github.com/BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge), `data/sample-claim`, `data/synthetic-dataset`. Données fictives fournies pour démonstration. VehiDE n’a été ni téléchargé ni utilisé ; aucune revendication de performance visuelle. Technologies : Python, Pydantic, pypdf, OpenAI SDK, Streamlit, pytest, ReportLab.
 
 Les emails organisateurs priment sur les anciennes consignes centrales : fork partagé, branche **`BRANCH_Alpha-Tech` si Alpha Tech est exactement le nom enregistré**, remplacement des espaces par des tirets ; pas de demande d’accès au dépôt central. Date indiquée dans l’email : 11 décembre à minuit ; fuseau à confirmer auprès de `axahackshield.hackthon@axa.com`. Les branches de développement ne remplacent pas la branche de remise. Aucun push n’est effectué par les commandes ci-dessus.
