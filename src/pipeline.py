@@ -54,14 +54,13 @@ def run_claim(claim: ClaimInput, mode: str = "local", previous: RunResult | None
                 issues.append(Issue(code="invalid_provenance", message=f"Historical evidence {evidence.evidence_id} does not resolve to retained sources", source_ref=evidence.source_ref))
             else:
                 historical_documents.append(evidence)
-        prior_issues = list(previous.store.fraud.signals)
-        prior_issues += [i.message for i in previous.issues if i.code == "unresolved_contradiction"]
-        for message in dict.fromkeys(prior_issues):
-            issues.append(Issue(code="unresolved_contradiction", message=message))
-        if prior_issues:
-            current_ids = {e.evidence_id for e in extraction.evidences}
-            extraction.evidences.extend(e for e in historical_documents
-                                       if e.evidence_id not in current_ids)
+        # Retained historical documents are re-verified and re-assessed below, so a
+        # prior contradiction reappears as a live risk signal on its own. Re-adding it
+        # as an extra blocking Issue duplicated every blocker and forced an
+        # `incomplete` assessment status on an otherwise complete re-evaluation.
+        current_ids = {e.evidence_id for e in extraction.evidences}
+        extraction.evidences.extend(e for e in historical_documents
+                                   if e.evidence_id not in current_ids)
     # Includes historical evidence: a previous result is not a trusted source.
     verified = []
     for evidence in extraction.evidences:

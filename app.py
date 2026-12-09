@@ -11,7 +11,7 @@ import streamlit as st
 from src.intake import (MAX_JSON_BYTES, IntakeError, from_uploads, load_cases,
                          make_attachment, merge_revision_attachments)
 from src.models import ClaimInput, RunResult
-from src.pipeline import render_letter, run_claim
+from src.pipeline import load_clauses, render_letter, run_claim
 
 
 ROOT = Path(__file__).resolve().parent / "data"
@@ -70,6 +70,25 @@ def _lines(title: str, values: list[str], empty: str) -> None:
     for value in values:
         st.text(value)
 
+def _banner(color: str, background: str, message: str) -> None:
+    """Single-line status banner; keeps metric values machine-readable."""
+    st.markdown(
+        f'<div style="border-left:4px solid {color};background:{background};'
+        f'padding:10px 14px;border-radius:4px;margin:4px 0 12px 0;">{message}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _clause_texts() -> dict[str, str]:
+    """Clause bodies loaded once per session for citation previews."""
+    if "vc_clause_texts" not in st.session_state:
+        try:
+            registry = load_clauses()
+            st.session_state.vc_clause_texts = {k: v.text for k, v in registry.items()}
+        except Exception:
+            st.session_state.vc_clause_texts = {}
+    return st.session_state.vc_clause_texts
+
 
 def _show_claim(claim: ClaimInput) -> None:
     st.subheader("Loaded claim")
@@ -85,7 +104,7 @@ def _show_claim(claim: ClaimInput) -> None:
                 for a in claim.attachments
             ],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.warning("No attachments loaded. Necessary evidence may remain missing.")
@@ -99,12 +118,26 @@ def _show_result(result: RunResult) -> None:
     st.caption(f"Revision {result.revision} · extraction mode: {result.mode} · {result.elapsed_seconds:.2f} s")
     if st.session_state.vc_error:
         st.warning("Latest attempt failed. The result below is the last successful assessment, not the failed attempt.")
+    if decision.route == "fraud_review":
+        _banner("#b45309", "#fffbeb", f"🔎 Fraud review required — risk {decision.fraud_risk} "
+                f"(score {decision.fraud_score:.2f}). Signals require investigation; "
+                "they are not a finding of fraud.")
+    elif decision.route == "human_review":
+        _banner("#b45309", "#fffbeb",
+                "👤 Human review required — the claim cannot be decided automatically.")
+    elif decision.coverage == "covered":
+        _banner("#15803d", "#f0fdf4",
+                "🟢 Covered — decided automatically from the validated evidence.")
+    elif decision.coverage == "not_covered":
+        _banner("#b91c1c", "#fef2f2",
+                "🔴 Not covered — an exclusion or policy condition applies.")
     columns = st.columns(4)
     columns[0].metric("Coverage", decision.coverage)
     columns[1].metric("Route", decision.route)
     columns[2].metric(
         "Fraud signal score",
         "Unknown" if decision.assessment_status == "incomplete" else f"{decision.fraud_score:.2f}",
+        help="Heuristic signal strength. Not a calibrated probability and not a finding of fraud.",
     )
     columns[3].metric(
         "Eligible amount (EUR)",
@@ -126,8 +159,26 @@ def _show_result(result: RunResult) -> None:
             st.text(evidence.claim)
             st.text(f"Extraction confidence: {evidence.confidence:.2f}")
             st.json(evidence.attributes)
-    _lines("Policy clause citations", decision.cited_clauses, "No policy clause citations returned.")
-    st.caption("Clause text is quoted in the decision explanation; policy facts appear in contract evidence and loaded inputs.")
+    st.subheader("Policy clause citations")
+    clause_texts = _clause_texts()
+    if not decision.cited_clauses:
+        st.caption("No policy clause citations returned.")
+    for clause in decision.cited_clauses:
+        with st.expander(f"Clause {clause}"):
+            st.caption(decision.clause_sources.get(clause, "source not recorded"))
+            st.text(clause_texts.get(clause, "Clause text unavailable."))
+    if decision.policy_source_ref:
+        st.caption(f"Policy facts source: {decision.policy_source_ref}")
+    if decision.conditions:
+        with st.expander(f"Condition audit trail ({len(decision.conditions)})"):
+            st.dataframe(
+                [
+                    {"condition": c.condition_id, "clause": c.clause_id or "—",
+                     "status": c.status, "blocking": c.blocking, "reason": c.reason}
+                    for c in decision.conditions
+                ],
+                hide_index=True, width="stretch",
+            )
     st.subheader("Consistency and extraction issues")
     st.text(f"Consistency: {result.store.consistency.status}")
     for issue in result.store.consistency.issues:
@@ -158,12 +209,18 @@ def main() -> None:
     st.title("VeriClaim · evidence-led claim review")
     st.info("Synthetic demonstration data only. Local extraction is deterministic, not live GPT or image recognition. Live mode is a separate, explicitly configured API path.")
     source = st.radio("Claim input", ["Synthetic fixture", "Upload claim JSON"], key="claim_source")
-    mode = st.radio("Extraction mode", ["local", "live"], key="extraction_mode")
+    mode = st.radio("Extraction mode", ["local", "live"], key="extraction_mode",
+                    help="local: deterministic native-text parsing, no network. "
+                         "live: OpenAI-compatible Responses API, billed, requires server-side configuration.")
     live_ready = bool(os.environ.get("LLM_API_KEY") and os.environ.get("LLM_MODEL"))
     if mode == "live":
         st.caption("Live mode requires server-side LLM_API_KEY and LLM_MODEL plus API_BUDGET_USD, API_INPUT_USD_PER_MILLION and API_OUTPUT_USD_PER_MILLION. No key is entered or displayed here. Live calls may incur cost; no silent local fallback is used.")
         if not live_ready:
             st.warning("Live extraction unavailable: configure the server key and model before running.")
+        else:
+            st.caption("Live mode is billed and its output depends on the configured provider. "
+                       "It is not exercised during the offline demonstration; every reported "
+                       "metric in this repository comes from local deterministic extraction.")
 
     selected = None
     uploaded_json = None
@@ -218,11 +275,19 @@ def main() -> None:
     if st.button("Run assessment", key="run_assessment", disabled=not can_run or previous is not None):
         _assess(claim, mode, previous=None)
 
+    # Outcome first: the decision is what the reviewer came for.
+    if st.session_state.vc_error:
+        st.error(f"Attempt failed; no fallback assessment was produced. {st.session_state.vc_error}")
+    result = st.session_state.vc_result
+    if result is not None:
+        _show_result(result)
+
     # Reassessment can also rerun unchanged evidence; additions and replacements
     # are applied only on this explicit button press, never during widget reruns.
-    previous = st.session_state.vc_result
-    if previous is not None:
+    if result is not None:
+        previous = st.session_state.vc_result
         st.header("Reassessment")
+        st.caption("Add a document or replace an attachment, then reassess. Originals are retained and contradictions persist.")
         revision_files = st.file_uploader(
             "Additional / replacement attachments", type=ATTACHMENT_TYPES,
             accept_multiple_files=True, key=f"revision_files_{st.session_state.vc_revision}",
@@ -254,31 +319,26 @@ def main() -> None:
                 st.session_state.vc_error = _error_message(error)
             else:
                 _assess(updated, mode, previous=previous)
-                # Refresh the revision-specific upload widget on success; this
-                # also prevents an ordinary rerun from submitting files twice.
-                if st.session_state.vc_error is None:
-                    st.rerun()
-    if st.session_state.vc_error:
-        st.error(f"Attempt failed; no fallback assessment was produced. {st.session_state.vc_error}")
-    result = st.session_state.vc_result
-    if result is not None:
-        _show_result(result)
+                # Rerun either way: success refreshes the revision-specific upload
+                # widget (and prevents double submission), failure surfaces the
+                # message at the top of the page instead of below the button.
+                st.rerun()
         st.subheader("Assessment history · before / after")
         st.dataframe(
             [
                 {"revision": item.revision, "mode": item.mode,
                  "coverage": item.decision.coverage, "route": item.decision.route,
                  "fraud_assessment": item.decision.assessment_status,
-                 "fraud_score": item.decision.fraud_score if item.decision.assessment_status == "complete" else None,
-                 "eligible_amount_eur": str(item.decision.eligible_amount_eur) if item.decision.eligible_amount_eur is not None else None,
+                 "fraud_score": f"{item.decision.fraud_score:.2f}" if item.decision.assessment_status == "complete" else "unknown",
+                 "eligible_amount_eur": (f"{item.decision.eligible_amount_eur:.2f}"
+                                         if item.decision.eligible_amount_eur is not None else "not established"),
                  "blockers": "; ".join(item.decision.blockers)}
                 for item in st.session_state.vc_history
             ],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
         with st.expander("Pipeline revision history"):
             st.json(result.history)
-
 
 main()

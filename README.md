@@ -31,6 +31,8 @@ La réservation conservatrice par tentative utilise les octets du texte + marge 
 
 Xingchi est un fournisseur tiers : le token et les documents live lui sont transmis. Le TOML fourni est une configuration de client, pas un fichier directement lu par cette application Python. `wire_api=responses` correspond à l'API déjà utilisée ; `review_model`, `web_search`, les fonctions image et les permissions sandbox ne sont pas nécessaires à l'extraction et ne sont pas activés implicitement. Le catalogue `/models` peut vérifier l'authentification et la présence d'un modèle, mais pas garantir son accès en génération ni ses prix.
 
+**État vérifié le 9 décembre 2026.** `GET /models` répond 200 avec `gpt-6.1-sol`, mais `POST /responses` répond `403 client_not_allowed` : ce proxy n'autorise que des clients de programmation identifiés (Codex, Claude Code, Cursor…) et refuse explicitement les scripts, le SDK direct et les clients tiers. Un appel n'aboutit qu'en usurpant un User-Agent de CLI, ce que ce prototype ne fait pas. **Le mode live n'est donc pas exploitable avec ce fournisseur** ; il reste implémenté et testé hors ligne pour un endpoint qui accepterait un client SDK. Toutes les mesures publiées viennent de l'extraction locale déterministe.
+
 ```sh
 python -m scripts.live_smoke
 ```
