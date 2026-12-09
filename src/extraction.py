@@ -16,7 +16,7 @@ MAX_TEXT = 20000
 MAX_PAGES = 20
 AMOUNT = re.compile(r"(?:Montant\s+total\s+TTC|Total\s*(?:TTC)?|Amount)\s*:\s*([0-9]+(?:[.,][0-9]{1,2})?)\s*(?:EUR|€)", re.I)
 ESTIMATE_DATE = re.compile(r"(?:Date\s+du\s+devis|Estimate\s+date)\s*:\s*(\d{4}-\d{2}-\d{2})", re.I)
-ZONE = re.compile(r"^Zone\s*:\s*(.+)$", re.I | re.M)
+ZONE = re.compile(r"^[ \t]*Zone[ \t]*:[ \t]*([^\r\n]+?)[ \t]*$", re.I | re.M)
 
 
 def _evidence(kind: str, ref: str, claim: str, attrs: dict, ident: str) -> Evidence:
@@ -26,7 +26,8 @@ def _evidence(kind: str, ref: str, claim: str, attrs: dict, ident: str) -> Evide
 
 def _native_text(attachment) -> str:
     if attachment.kind == "txt":
-        return attachment.content.decode("utf-8")
+        # Normalize CRLF/CR so line anchors and quotes are platform-independent.
+        return attachment.content.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     reader = PdfReader(BytesIO(attachment.content), strict=True)
     if reader.is_encrypted:
         raise ValueError("Encrypted PDF is unsupported")
