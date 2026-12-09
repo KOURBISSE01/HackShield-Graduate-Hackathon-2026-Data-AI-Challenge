@@ -39,7 +39,7 @@ Le mode live supporte deux transports. `LLM_TRANSPORT=responses` utilise l'API R
 
 | Fournisseur | `LLM_BASE_URL` | Exemple de modèle | Gratuité |
 | --- | --- | --- | --- |
-| Google AI Studio | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` | Quota gratuit quotidien |
+| Google AI Studio | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.5-flash-lite` | Quota gratuit quotidien |
 | Groq | `https://api.groq.com/openai/v1` | `openai/gpt-oss-20b` | Quota gratuit, sortie structurée stricte |
 | OpenRouter | `https://openrouter.ai/api/v1` | modèles `:free` | Selon l'offre du modèle |
 
@@ -48,7 +48,7 @@ Configuration minimale (Gemini, clé créée sur `aistudio.google.com/apikey`) :
 ```sh
 LLM_TRANSPORT=chat
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
-LLM_MODEL=gemini-2.5-flash
+LLM_MODEL=gemini-3.5-flash-lite
 LLM_API_KEY=<clé locale, jamais commitée>
 API_INPUT_USD_PER_MILLION=0.000001
 API_OUTPUT_USD_PER_MILLION=0.000001
@@ -56,6 +56,8 @@ API_BUDGET_USD=0.01
 ```
 
 Les tarifs doivent être strictement positifs pour que le garde-fou de budget s'active ; sur une offre gratuite, mettre une valeur nominale et garder `API_BUDGET_USD` petit. Ce budget borne le nombre d'appels du processus, il ne lit pas la facturation du compte.
+
+**Vérifié le 10 décembre 2026 avec Gemini.** Transport `chat`, modèle `gemini-3.5-flash-lite` : les quatre cas synthétiques reproduisent exactement les décisions attendues (001 covered/automatic 1550 EUR C-01+C-05, 002 human_review C-03, 003 fraud_review 0,90 C-04, 004 not_covered C-02), en 0,6–1,7 s par cas et environ 185/114 jetons entrée/sortie. `gemini-2.5-flash` répond 404 (retiré pour les nouveaux comptes) ; utiliser un modèle listé par `GET /models`. Le prompt exige la ligne source complète avec son libellé, sinon le validateur rejette l'extraction (`extraction_failed`) et route en revue humaine.
 
 Deux limites à connaître : `chat` dépend du support `json_schema` strict du fournisseur (Groq le garantit sur `gpt-oss-20b`/`120b` ; Gemini l'accepte en mode compatible), et une réponse non conforme est rejetée comme `api_invalid_output` puis orientée en revue humaine — jamais acceptée en silence. Le transport `chat` est couvert par des tests hors ligne et par un test contre un serveur HTTP local ; aucun appel payant n'est effectué par la suite de tests.
 

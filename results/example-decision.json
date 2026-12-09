@@ -50,7 +50,7 @@
         }
       },
       {
-        "evidence_id": "ev-document-490d89f63885bc4236071b50",
+        "evidence_id": "ev-document-92a028d4da969c13fe7f24b2",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#L4-L6",
         "claim": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche",
@@ -59,7 +59,7 @@
           "amount_eur": "1850",
           "estimate_date": "2026-11-18",
           "zone": "aile avant gauche et portiere avant gauche",
-          "document_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
+          "document_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
           "replaces": null,
           "source_quotes": {
             "amount_eur": "Montant total TTC: 1850 EUR",
@@ -96,14 +96,14 @@
     "citations": [
       "ev-form-incident",
       "ev-policy-facts",
-      "ev-document-490d89f63885bc4236071b50",
+      "ev-document-92a028d4da969c13fe7f24b2",
       "C-01",
       "C-05"
     ],
     "cited_evidence_ids": [
       "ev-form-incident",
       "ev-policy-facts",
-      "ev-document-490d89f63885bc4236071b50"
+      "ev-document-92a028d4da969c13fe7f24b2"
     ],
     "cited_clauses": [
       "C-01",
@@ -199,7 +199,7 @@
         "status": "established",
         "reason": "estimate_amount_eur is established.",
         "evidence_ids": [
-          "ev-document-490d89f63885bc4236071b50"
+          "ev-document-92a028d4da969c13fe7f24b2"
         ],
         "blocking": false,
         "evidence_request": null
@@ -210,7 +210,7 @@
         "status": "established",
         "reason": "estimate_date is established.",
         "evidence_ids": [
-          "ev-document-490d89f63885bc4236071b50"
+          "ev-document-92a028d4da969c13fe7f24b2"
         ],
         "blocking": false,
         "evidence_request": null
@@ -241,7 +241,7 @@
   ],
   "mode": "local",
   "usage": [],
-  "elapsed_seconds": 0.001516999996965751,
+  "elapsed_seconds": 0.002049751001322875,
   "revision": 1,
   "history": []
 }
