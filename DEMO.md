@@ -18,7 +18,7 @@ Deux choses à préparer hors écran :
 1. Le PDF `reports/RAPPORT_ALPHA_TECH_FINAL.pdf` déjà ouvert (page 5 = figure d'architecture).
 2. Le JSON `results/CLM-SYN-003.json` déjà ouvert dans un éditeur pour montrer la trace complète.
 
-Ne pas lancer le mode `live` sans clé configurée : l'interface l'annonce et refuse. C'est le comportement attendu, pas une panne.
+Ne pas lancer le mode `live` pendant la démo. Le fournisseur configuré répond `403 client_not_allowed` aux clients SDK (vérifié le 9 décembre 2026) : l'interface l'indique et refuse de basculer, sans repli silencieux. C'est le comportement attendu, pas une panne à corriger devant le jury. Si on pose la question, répondre que le mode live est implémenté et testé hors ligne, et que le fournisseur impose une politique de client incompatible avec une application serveur.
 
 ## Déroulé minuté
 

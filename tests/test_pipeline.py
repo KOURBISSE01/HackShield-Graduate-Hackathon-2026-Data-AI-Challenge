@@ -428,6 +428,20 @@ def test_replacement_history_still_resolves_retained_original_document():
     assert any(e.attributes.get("document_sha256") == old.sha256 for e in after.store.evidences)
 
 
+def test_reassessment_without_new_documents_is_idempotent():
+    """Re-running the same evidence must not degrade the decision or duplicate blockers."""
+    c = claim(2)
+    before = run_claim(c)
+    after = run_claim(c, previous=before)
+    assert after.revision == 2
+    assert after.decision.model_dump() == before.decision.model_dump()
+    assert len(after.decision.blockers) == len(set(after.decision.blockers))
+    assert not any(i.code == "unresolved_contradiction" for i in after.issues)
+    # The contradiction is still reported, from the evidence itself rather than a synthetic issue.
+    assert after.decision.fraud_signals
+    assert after.decision.assessment_status == before.decision.assessment_status
+
+
 def test_forged_historical_pdf_evidence_is_blocked_at_pipeline_boundary():
     c = claim()
     previous = run_claim(c)
