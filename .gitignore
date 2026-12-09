@@ -21,3 +21,4 @@ uploads/
 *.out
 *.toc
 *.synctex.gz
+*.log

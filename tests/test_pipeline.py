@@ -451,6 +451,18 @@ def test_document_line_references_follow_native_line_endings(content):
     assert evidence.source_ref == "estimate.txt#L2-L3"
     validate_provenance(c, extraction.evidences)
 
+@pytest.mark.parametrize("ending", ["\r\n", "\r"])
+def test_zone_field_is_extracted_from_windows_line_endings(ending):
+    body = ending.join(["DOCUMENT SYNTHETIQUE", "Zone : aile avant gauche",
+                        "Montant total TTC : 1850 EUR", "Date du devis : 2026-11-18", ""])
+    c = claim()
+    c.attachments = [make_attachment("estimate.txt", body.encode("utf-8"))]
+    extraction = extract_claim(c)
+    evidence = next(e for e in extraction.evidences if e.source_type == "pdf")
+    assert evidence.attributes["zone"] == "aile avant gauche"
+    assert evidence.attributes["source_quotes"]["zone"] == "Zone : aile avant gauche"
+    validate_provenance(c, extraction.evidences)
+
 
 def test_quote_cannot_use_unrelated_numbers_to_support_amount():
     fields = valid_fields().model_copy(update={"amount_eur": "2026", "amount_quote": "Date du devis: 2026-11-18"})
