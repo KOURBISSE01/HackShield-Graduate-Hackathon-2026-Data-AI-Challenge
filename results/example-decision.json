@@ -1,0 +1,247 @@
+{
+  "store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident",
+        "source_type": "form",
+        "source_ref": "synthetic-dataset/claims.json#/0",
+        "claim": "{\"attachments\":[\"../sample-claim/damage-left-side.svg\",\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-001\",\"estimated_amount_eur\":1850,\"incident\":{\"date\":\"2026-11-17\",\"description\":\"Lateral impact while parking.\",\"type\":\"collision\"},\"policy_id\":\"POL-SYN-AUTO-001\",\"reported_by\":\"policyholder\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-17",
+          "declared_amount": "1850",
+          "description": "Lateral impact while parking.",
+          "incident_type": "collision",
+          "source_fields": {
+            "incident_date": "/incident/date",
+            "description": "/incident/description",
+            "declared_amount": "/estimated_amount_eur",
+            "incident_type": "/incident/type"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-policy-facts",
+        "source_type": "contract",
+        "source_ref": "synthetic-dataset/policies.json#/0",
+        "claim": "{\"coverage\":[\"collision_damage\",\"theft\",\"glass\"],\"deductible_eur\":300,\"effective_from\":\"2026-01-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-001\",\"product\":\"auto-premium\"}",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "product": "auto-premium",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 300,
+          "source_fields": {
+            "policy_id": "/policy_id",
+            "product": "/product",
+            "effective_from": "/effective_from",
+            "effective_to": "/effective_to",
+            "coverage": "/coverage",
+            "deductible_eur": "/deductible_eur"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-document-92a028d4da969c13fe7f24b2",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#L4-L6",
+        "claim": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": "1850",
+          "estimate_date": "2026-11-18",
+          "zone": "aile avant gauche et portiere avant gauche",
+          "document_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "replaces": null,
+          "source_quotes": {
+            "amount_eur": "Montant total TTC: 1850 EUR",
+            "estimate_date": "Date du devis: 2026-11-18",
+            "zone": "Zone: aile avant gauche et portiere avant gauche"
+          }
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": [],
+      "status": "complete"
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    },
+    "sources": {
+      "synthetic-dataset/claims.json#/0": "{\"attachments\":[\"../sample-claim/damage-left-side.svg\",\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-001\",\"estimated_amount_eur\":1850,\"incident\":{\"date\":\"2026-11-17\",\"description\":\"Lateral impact while parking.\",\"type\":\"collision\"},\"policy_id\":\"POL-SYN-AUTO-001\",\"reported_by\":\"policyholder\"}",
+      "synthetic-dataset/policies.json#/0": "{\"coverage\":[\"collision_damage\",\"theft\",\"glass\"],\"deductible_eur\":300,\"effective_from\":\"2026-01-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-001\",\"product\":\"auto-premium\"}",
+      "repair-estimate.txt#L4-L6": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche"
+    }
+  },
+  "decision": {
+    "claim_id": "CLM-SYN-001",
+    "coverage": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_score": 0.0,
+    "assessment_status": "complete",
+    "fraud_signals": [],
+    "confidence": 1.0,
+    "citations": [
+      "ev-form-incident",
+      "ev-policy-facts",
+      "ev-document-92a028d4da969c13fe7f24b2",
+      "C-01",
+      "C-05"
+    ],
+    "cited_evidence_ids": [
+      "ev-form-incident",
+      "ev-policy-facts",
+      "ev-document-92a028d4da969c13fe7f24b2"
+    ],
+    "cited_clauses": [
+      "C-01",
+      "C-05"
+    ],
+    "policy_source_ref": "synthetic-dataset/policies.json#/0",
+    "clause_sources": {
+      "C-01": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L3",
+      "C-05": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L19"
+    },
+    "eligible_amount_eur": "1550.00",
+    "conditions": [
+      {
+        "condition_id": "incident_type",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_type is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_date is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_description",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_description is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "policy_id",
+        "clause_id": null,
+        "status": "established",
+        "reason": "policy_id is established.",
+        "evidence_ids": [
+          "ev-policy-facts"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "coverage-period",
+        "clause_id": "C-01",
+        "status": "established",
+        "reason": "The incident is within the policy period.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "covered-event",
+        "clause_id": "C-01",
+        "status": "established",
+        "reason": "The policy includes collision damage.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "declared_amount_eur",
+        "clause_id": null,
+        "status": "established",
+        "reason": "declared_amount_eur is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "estimate_amount_eur",
+        "clause_id": null,
+        "status": "established",
+        "reason": "estimate_amount_eur is established.",
+        "evidence_ids": [
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "estimate_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "estimate_date is established.",
+        "evidence_ids": [
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "deductible",
+        "clause_id": "C-05",
+        "status": "established",
+        "reason": "The policy deductible is EUR 300.",
+        "evidence_ids": [],
+        "blocking": false,
+        "evidence_request": null
+      }
+    ],
+    "blockers": [],
+    "evidence_requests": [],
+    "next_evidence_request": null,
+    "explanation": "Collision covered. Eligible amount: EUR 1850 less deductible EUR 300, floored at zero.",
+    "needs_human_review": false
+  },
+  "issues": [
+    {
+      "code": "unsupported_vision",
+      "message": "Image recorded; no visual damage analysis performed",
+      "source_ref": "damage-left-side.svg",
+      "blocking": false
+    }
+  ],
+  "mode": "local",
+  "usage": [],
+  "elapsed_seconds": 0.003723601999809034,
+  "revision": 1,
+  "history": []
+}

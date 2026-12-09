@@ -1,21 +1,19 @@
 """Deterministic application orchestration, revision history and safe output."""
-import re
 import time
 from pathlib import Path
 from dotenv import load_dotenv
 from src.decision import build_store, decide, validate_decision
 from src.extraction import extract_claim, validate_provenance
-from src.models import ClaimInput, Issue, RunResult
+from src.models import ClaimInput, Issue, PolicyClause, RunResult
+from src.policy import load_clauses as _load_clause_registry
 
 ROOT = Path(__file__).resolve().parents[1]
+CONTRACT = ROOT / "data/synthetic-dataset/contracts/auto-policy-synthetic.md"
 load_dotenv(ROOT / ".env")
 
 
-def load_clauses(path: Path | None = None) -> dict[str, str]:
-    path = path or ROOT / "data/synthetic-dataset/contracts/auto-policy-synthetic.md"
-    text = path.read_text(encoding="utf-8")
-    parts = re.split(r"^## Clause (C-\d+) - ", text, flags=re.MULTILINE)
-    return {parts[i]: parts[i + 1].strip() for i in range(1, len(parts), 2)}
+def load_clauses(path: Path | None = None) -> dict[str, PolicyClause]:
+    return _load_clause_registry(path or CONTRACT)
 
 
 def run_claim(claim: ClaimInput, mode: str = "local", previous: RunResult | None = None, *, api=None) -> RunResult:
@@ -56,7 +54,7 @@ def run_claim(claim: ClaimInput, mode: str = "local", previous: RunResult | None
                 issues.append(Issue(code="invalid_provenance", message=f"Historical evidence {evidence.evidence_id} does not resolve to retained sources", source_ref=evidence.source_ref))
             else:
                 historical_documents.append(evidence)
-        prior_issues = list(previous.store.consistency.issues) if previous.store.consistency.status == "inconsistent" else []
+        prior_issues = list(previous.store.fraud.signals)
         prior_issues += [i.message for i in previous.issues if i.code == "unresolved_contradiction"]
         for message in dict.fromkeys(prior_issues):
             issues.append(Issue(code="unresolved_contradiction", message=message))
@@ -75,7 +73,7 @@ def run_claim(claim: ClaimInput, mode: str = "local", previous: RunResult | None
             verified.append(evidence)
     extraction.evidences = verified
     clauses = load_clauses()
-    store = build_store(claim, extraction, clauses)
+    store = build_store(claim, extraction)
     decision = decide(store, clauses, issues)
     validate_decision(decision, store, clauses, issues=issues)
     history = [] if previous is None else previous.history + [{
@@ -92,7 +90,7 @@ def render_letter(result: RunResult) -> str:
     d = result.decision
     amount = "Non déterminé" if d.eligible_amount_eur is None else f"{d.eligible_amount_eur:.2f} EUR"
     return ("PROJET DE LETTRE — DONNÉES SYNTHÉTIQUES — À VALIDER\n\n"
-            f"Dossier : {d.claim_id}\nDécision : {d.coverage_decision}\nOrientation : {d.route}\n"
+            f"Dossier : {d.claim_id}\nDécision : {d.coverage}\nOrientation : {d.route}\n"
             f"Montant admissible après franchise : {amount}\n\n{d.explanation}\n\n"
-            f"Preuves : {', '.join(d.evidence_citations)}\nClauses : {', '.join(d.clause_citations)}\n"
+            f"Preuves : {', '.join(d.cited_evidence_ids)}\nClauses : {', '.join(d.cited_clauses)}\n"
             "Ce résultat est un prototype de tri. Un signal de risque ne constitue pas une preuve de fraude.\n")

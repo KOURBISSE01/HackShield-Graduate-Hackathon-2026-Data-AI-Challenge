@@ -70,37 +70,111 @@
     "fraud": {
       "score": 0.0,
       "signals": [],
-      "assessment_status": "assessed"
+      "status": "complete"
     },
     "consistency": {
       "status": "consistent",
       "issues": []
+    },
+    "sources": {
+      "synthetic-dataset/claims.json#/3": "{\"attachments\":[\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-004\",\"estimated_amount_eur\":3100,\"incident\":{\"date\":\"2026-11-28\",\"description\":\"Engine failure without a collision.\",\"type\":\"mechanical_failure\"},\"policy_id\":\"POL-SYN-AUTO-004\",\"reported_by\":\"policyholder\"}",
+      "synthetic-dataset/policies.json#/3": "{\"coverage\":[\"third_party_liability\"],\"deductible_eur\":0,\"effective_from\":\"2026-01-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-004\",\"product\":\"auto-basic\"}",
+      "repair-estimate.txt#L4-L6": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche"
     }
   },
   "decision": {
     "claim_id": "CLM-SYN-004",
-    "coverage_decision": "not_covered",
+    "coverage": "not_covered",
     "route": "automatic",
+    "fraud_risk": "low",
     "fraud_score": 0.0,
-    "fraud_assessment_status": "assessed",
+    "assessment_status": "complete",
     "fraud_signals": [],
-    "eligible_amount_eur": null,
-    "evidence_citations": [
-      "ev-form-incident"
-    ],
-    "clause_citations": [
+    "confidence": 1.0,
+    "citations": [
+      "ev-form-incident",
+      "ev-policy-facts",
       "C-02"
     ],
-    "confidence": 1.0,
-    "explanation": "The sourced event is mechanical failure, not an insured collision; unrelated repair estimates are not fraud evidence.\nC-02: Mechanical failure\n\nMechanical failure without an insured collision is excluded from `collision_damage` coverage.\nConfidence is a source/completeness heuristic, not a probability.",
+    "cited_evidence_ids": [
+      "ev-form-incident",
+      "ev-policy-facts"
+    ],
+    "cited_clauses": [
+      "C-02"
+    ],
+    "policy_source_ref": "synthetic-dataset/policies.json#/3",
+    "clause_sources": {
+      "C-02": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L7"
+    },
+    "eligible_amount_eur": null,
+    "conditions": [
+      {
+        "condition_id": "incident_type",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_type is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_date is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_description",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_description is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "policy_id",
+        "clause_id": null,
+        "status": "established",
+        "reason": "policy_id is established.",
+        "evidence_ids": [
+          "ev-policy-facts"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "mechanical-exclusion",
+        "clause_id": "C-02",
+        "status": "not_satisfied",
+        "reason": "Mechanical failure without an insured collision is excluded.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      }
+    ],
     "blockers": [],
-    "next_evidence_requests": [],
+    "evidence_requests": [],
+    "next_evidence_request": null,
+    "explanation": "Coverage is excluded or its policy conditions are not satisfied; see the cited conditions.",
     "needs_human_review": false
   },
   "issues": [],
   "mode": "local",
   "usage": [],
-  "elapsed_seconds": 0.0006852119986433536,
+  "elapsed_seconds": 0.0028090099986002315,
   "revision": 1,
   "history": []
 }

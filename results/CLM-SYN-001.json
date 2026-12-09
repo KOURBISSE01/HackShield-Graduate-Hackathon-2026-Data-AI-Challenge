@@ -72,34 +72,163 @@
     "fraud": {
       "score": 0.0,
       "signals": [],
-      "assessment_status": "assessed"
+      "status": "complete"
     },
     "consistency": {
       "status": "consistent",
       "issues": []
+    },
+    "sources": {
+      "synthetic-dataset/claims.json#/0": "{\"attachments\":[\"../sample-claim/damage-left-side.svg\",\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-001\",\"estimated_amount_eur\":1850,\"incident\":{\"date\":\"2026-11-17\",\"description\":\"Lateral impact while parking.\",\"type\":\"collision\"},\"policy_id\":\"POL-SYN-AUTO-001\",\"reported_by\":\"policyholder\"}",
+      "synthetic-dataset/policies.json#/0": "{\"coverage\":[\"collision_damage\",\"theft\",\"glass\"],\"deductible_eur\":300,\"effective_from\":\"2026-01-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-001\",\"product\":\"auto-premium\"}",
+      "repair-estimate.txt#L4-L6": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche"
     }
   },
   "decision": {
     "claim_id": "CLM-SYN-001",
-    "coverage_decision": "covered",
+    "coverage": "covered",
     "route": "automatic",
+    "fraud_risk": "low",
     "fraud_score": 0.0,
-    "fraud_assessment_status": "assessed",
+    "assessment_status": "complete",
     "fraud_signals": [],
-    "eligible_amount_eur": "1550.00",
-    "evidence_citations": [
+    "confidence": 1.0,
+    "citations": [
+      "ev-form-incident",
+      "ev-policy-facts",
+      "ev-document-92a028d4da969c13fe7f24b2",
+      "C-01",
+      "C-05"
+    ],
+    "cited_evidence_ids": [
       "ev-form-incident",
       "ev-policy-facts",
       "ev-document-92a028d4da969c13fe7f24b2"
     ],
-    "clause_citations": [
+    "cited_clauses": [
       "C-01",
       "C-05"
     ],
-    "confidence": 1.0,
-    "explanation": "Collision, policy period and supporting estimate are established; eligible repair amount less deductible is EUR 1550.00.\nC-01: Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\nC-05: Deductible\n\nWhen a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.\nConfidence is a source/completeness heuristic, not a probability.",
+    "policy_source_ref": "synthetic-dataset/policies.json#/0",
+    "clause_sources": {
+      "C-01": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L3",
+      "C-05": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L19"
+    },
+    "eligible_amount_eur": "1550.00",
+    "conditions": [
+      {
+        "condition_id": "incident_type",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_type is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_date is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_description",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_description is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "policy_id",
+        "clause_id": null,
+        "status": "established",
+        "reason": "policy_id is established.",
+        "evidence_ids": [
+          "ev-policy-facts"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "coverage-period",
+        "clause_id": "C-01",
+        "status": "established",
+        "reason": "The incident is within the policy period.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "covered-event",
+        "clause_id": "C-01",
+        "status": "established",
+        "reason": "The policy includes collision damage.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "declared_amount_eur",
+        "clause_id": null,
+        "status": "established",
+        "reason": "declared_amount_eur is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "estimate_amount_eur",
+        "clause_id": null,
+        "status": "established",
+        "reason": "estimate_amount_eur is established.",
+        "evidence_ids": [
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "estimate_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "estimate_date is established.",
+        "evidence_ids": [
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "deductible",
+        "clause_id": "C-05",
+        "status": "established",
+        "reason": "The policy deductible is EUR 300.",
+        "evidence_ids": [],
+        "blocking": false,
+        "evidence_request": null
+      }
+    ],
     "blockers": [],
-    "next_evidence_requests": [],
+    "evidence_requests": [],
+    "next_evidence_request": null,
+    "explanation": "Collision covered. Eligible amount: EUR 1850 less deductible EUR 300, floored at zero.",
     "needs_human_review": false
   },
   "issues": [
@@ -112,7 +241,7 @@
   ],
   "mode": "local",
   "usage": [],
-  "elapsed_seconds": 0.0019396279985812725,
+  "elapsed_seconds": 0.0070071750014903955,
   "revision": 1,
   "history": []
 }

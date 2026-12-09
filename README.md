@@ -45,7 +45,7 @@ python -m scripts.evaluate
 python -m scripts.report
 ```
 
-`results/evaluation.json` contient les mesures locales et chaque résultat détaillé : couverture/routage, matrice de routage, erreurs automatiques, taux de dossiers bloqués, résolution documentaire et exact match des champs annotés dans `data/synthetic-dataset/extraction-labels.json`. L'annotation porte sur un seul devis réutilisé : le nombre de champs n'est pas un nombre de documents indépendants. `results/report.pdf` est généré à partir des mesures existantes, du résultat live s'il existe et du rapport pytest. Compléter les identités autorisées avant remise privée. Les quatre cas publics sont des cas de développement, **pas un jeu indépendant**. Aucune précision/rappel/F1 de fraude n'est revendiquée sans labels de fraude établis.
+`results/evaluation.json` contient les mesures locales et chaque résultat détaillé : couverture/routage, matrice de routage, erreurs automatiques, taux de dossiers bloqués, résolution documentaire et exact match des champs annotés dans `data/synthetic-dataset/extraction-labels.json`. `results/example-decision.json` est la sortie complète du premier cas fourni. L'annotation porte sur un seul devis réutilisé : le nombre de champs n'est pas un nombre de documents indépendants. `results/report.pdf` est généré à partir des mesures existantes, du résultat live s'il existe et du rapport pytest. Compléter les identités autorisées avant remise privée. Les quatre cas publics sont des cas de développement, **pas un jeu indépendant**. Aucune précision/rappel/F1 de fraude n'est revendiquée sans labels de fraude établis.
 
 ## Résultat et traçabilité
 
@@ -53,15 +53,16 @@ L’export JSON contient `store`, `decision`, `issues`, `mode`, `usage`, `elapse
 
 | Champ décision | Interprétation |
 | --- | --- |
-| `coverage_decision` | `covered`, `not_covered` ou `undetermined` |
+| `coverage` | `covered`, `not_covered` ou `undetermined` |
 | `route` | `automatic`, `human_review` ou `fraud_review` |
-| `fraud_score`, `fraud_signals` | Heuristique expliquée, pas probabilité de fraude |
-| `fraud_assessment_status` | `assessed` ou `incomplete` ; zéro incomplet ne signifie pas risque faible |
+| `fraud_risk`, `fraud_score`, `fraud_signals` | `low`/`medium`/`high`/`unknown` et heuristique expliquée, pas probabilité de fraude |
+| `assessment_status` | `complete` ou `incomplete` ; zéro incomplet ne signifie pas risque faible |
 | `eligible_amount_eur` | Chaîne décimale exacte ; `null` hors acceptation établie |
-| `evidence_citations`, `clause_citations` | Identifiants existants des preuves et clauses réellement chargées |
+| `citations`, `cited_evidence_ids`, `cited_clauses` | Identifiants existants des preuves et clauses réellement chargées |
+| `clause_sources`, `policy_source_ref` | Références `fichier#Lx` des clauses et de la police utilisées |
+| `conditions`, `blockers`, `evidence_requests` | Conditions évaluées, obstacles et pièces requises |
 | `confidence` | Heuristique de qualité/completude, non calibrée |
-| `explanation`, `blockers`, `next_evidence_requests` | Justification, obstacles et pièces requises |
-| `needs_human_review` | Vrai pour toute route non automatique |
+| `explanation`, `next_evidence_request`, `needs_human_review` | Justification, prochaine pièce demandée et routage |
 
 Les preuves structurées référencent le formulaire et la police d'origine retenus en mémoire. Avant arbitrage, les pointeurs JSON et leurs valeurs sont résolus, les extraits documentaires sont vérifiés dans leurs plages de lignes et les valeurs extraites sont contrôlées. Cette validation couvre aussi les preuves historiques réintroduites. Le moteur reste aveugle aux pièces brutes ; son contrôle de syntaxe des références n'est pas présenté comme une résolution documentaire. Le type `pdf` du contrat starter sert aux preuves documentaires TXT et PDF. La validation finale recalcule tous les champs de décision, y compris explication et demandes. Aucun de ces contrôles ne prouve l'authenticité du dossier ni une interprétation juridique générale.
 
@@ -72,7 +73,7 @@ Après un premier résultat, ajouter une pièce ou choisir explicitement le docu
 ## Règles et limites
 
 - Règles des clauses synthétiques C-01 à C-05 ; sélection déterministe des clauses, **pas de RAG vectoriel** ni interprétation arbitraire de contrats.
-- Un écart montant déclaré/devis ou un devis antérieur au sinistre déclenche une investigation. Une contradiction vaut 0,8 ; les suivantes ajoutent 0,1, plafond 0,95. Risque incomplet et défaut d’extraction bloquant orientent vers un humain.
+- Un écart montant déclaré/devis ou un devis antérieur au sinistre déclenche une investigation. Une contradiction vaut 0,45 ; deux contradictions valent 0,9 et orientent vers `fraud_review`. Un risque incomplet ou un défaut d’extraction bloquant oriente vers un humain. La police (période, garanties, franchise) est dérivée uniquement des preuves `contract` vérifiées : des faits de police absents ou contradictoires bloquent l’automatisation.
 - Montant couvert : `max(0, devis - franchise)` avec Decimal. La classification formulaire `mechanical_failure` est prise comme déclaration explicite d’une panne sans collision, selon les cas fournis ; pas de classification sémantique générale du récit.
 - Extraction locale : champs EUR et dates ISO aux libellés fournis. Les extraits live doivent contenir les valeurs ; cela ne prouve pas la pertinence juridique/visuelle de ces valeurs.
 - Maximum 20 pièces retenues, 10 MiB par pièce, 30 MiB au total, au chargement **et après chaque ajout/remplacement** ; noms uniques pour éviter les références ambiguës. Les originaux remplacés comptent dans ces limites. Formulaire JSON : 1 MiB. PDF natif : 20 pages et 20 000 caractères. Pièces en mémoire, aucun chemin téléversé exécuté ou ouvert. Usage local sur dossiers synthétiques, pas service public multi-utilisateur durci.

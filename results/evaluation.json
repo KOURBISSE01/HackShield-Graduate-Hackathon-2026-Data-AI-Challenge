@@ -6,7 +6,7 @@
   "routing_accuracy": 1.0,
   "review_rate": 0.5,
   "all_required_clauses_present": true,
-  "all_evidence_citations_resolve": true,
+  "all_cited_evidence_ids_resolve": true,
   "source_grounding": {
     "verified_claims": 4,
     "claim_count": 4,
@@ -38,8 +38,8 @@
     "unique_labeled_documents": 1,
     "protocol": "Manual annotation of supplied repair-estimate.txt; reused across public development claims, not independent samples."
   },
-  "mean_latency_seconds": 0.0009992682494157634,
-  "p95_latency_seconds": 0.0019396279985812725,
+  "mean_latency_seconds": 0.004348487750576169,
+  "p95_latency_seconds": 0.0070071750014903955,
   "p95_method": "nearest rank; n=4 is too small for a reliable tail estimate",
   "api_cost_usd": "0",
   "api_live_verified": false,
@@ -51,14 +51,14 @@
       "claim_id": "CLM-SYN-001",
       "coverage": "covered",
       "route": "automatic",
-      "eligible_amount_eur": "1550.00",
+      "eligible_amount_eur": "1550",
       "coverage_correct": true,
       "route_correct": true,
       "required_clauses_present": true,
-      "evidence_citations_valid": true,
+      "cited_evidence_ids_valid": true,
       "fraud_score": 0.0,
-      "fraud_assessment_status": "assessed",
-      "elapsed_seconds": 0.0019396279985812725
+      "assessment_status": "complete",
+      "elapsed_seconds": 0.0070071750014903955
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -68,10 +68,10 @@
       "coverage_correct": true,
       "route_correct": true,
       "required_clauses_present": true,
-      "evidence_citations_valid": true,
+      "cited_evidence_ids_valid": true,
       "fraud_score": 0.0,
-      "fraud_assessment_status": "incomplete",
-      "elapsed_seconds": 0.0005885310001758626
+      "assessment_status": "incomplete",
+      "elapsed_seconds": 0.004087332999915816
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -81,10 +81,10 @@
       "coverage_correct": true,
       "route_correct": true,
       "required_clauses_present": true,
-      "evidence_citations_valid": true,
+      "cited_evidence_ids_valid": true,
       "fraud_score": 0.9,
-      "fraud_assessment_status": "assessed",
-      "elapsed_seconds": 0.000783702000262565
+      "assessment_status": "complete",
+      "elapsed_seconds": 0.003490433002298232
     },
     {
       "claim_id": "CLM-SYN-004",
@@ -94,10 +94,10 @@
       "coverage_correct": true,
       "route_correct": true,
       "required_clauses_present": true,
-      "evidence_citations_valid": true,
+      "cited_evidence_ids_valid": true,
       "fraud_score": 0.0,
-      "fraud_assessment_status": "assessed",
-      "elapsed_seconds": 0.0006852119986433536
+      "assessment_status": "complete",
+      "elapsed_seconds": 0.0028090099986002315
     }
   ]
 }

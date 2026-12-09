@@ -100,25 +100,25 @@ def _show_result(result: RunResult) -> None:
     if st.session_state.vc_error:
         st.warning("Latest attempt failed. The result below is the last successful assessment, not the failed attempt.")
     columns = st.columns(4)
-    columns[0].metric("Coverage", decision.coverage_decision)
+    columns[0].metric("Coverage", decision.coverage)
     columns[1].metric("Route", decision.route)
     columns[2].metric(
         "Fraud signal score",
-        "Unknown" if decision.fraud_assessment_status == "incomplete" else f"{decision.fraud_score:.2f}",
+        "Unknown" if decision.assessment_status == "incomplete" else f"{decision.fraud_score:.2f}",
     )
     columns[3].metric(
         "Eligible amount (EUR)",
         "Not established" if decision.eligible_amount_eur is None else f"{decision.eligible_amount_eur:.2f}",
     )
     st.caption("Fraud scores are heuristic signals, not calibrated probabilities or findings of fraud.")
-    st.text(f"Fraud assessment: {decision.fraud_assessment_status} | decision confidence: {decision.confidence:.2f}")
+    st.text(f"Fraud assessment: {decision.assessment_status} | decision confidence: {decision.confidence:.2f}")
     st.text(f"Human review required: {'yes' if decision.needs_human_review else 'no'}")
     st.text(decision.explanation)
     _lines("Risk signals", decision.fraud_signals, "No supported risk signals reported.")
     _lines("Blockers", decision.blockers, "No decision blockers reported.")
-    _lines("Next evidence requests", decision.next_evidence_requests, "No further evidence requested.")
+    _lines("Next evidence requests", decision.evidence_requests, "No further evidence requested.")
     st.subheader("Evidence and source references")
-    _lines("Evidence citations", decision.evidence_citations, "No evidence citations returned.")
+    _lines("Evidence citations", decision.cited_evidence_ids, "No evidence citations returned.")
     for evidence in result.store.evidences:
         with st.expander(f"Evidence {evidence.evidence_id}"):
             st.text(f"Source type: {evidence.source_type}")
@@ -126,7 +126,7 @@ def _show_result(result: RunResult) -> None:
             st.text(evidence.claim)
             st.text(f"Extraction confidence: {evidence.confidence:.2f}")
             st.json(evidence.attributes)
-    _lines("Policy clause citations", decision.clause_citations, "No policy clause citations returned.")
+    _lines("Policy clause citations", decision.cited_clauses, "No policy clause citations returned.")
     st.caption("Clause text is quoted in the decision explanation; policy facts appear in contract evidence and loaded inputs.")
     st.subheader("Consistency and extraction issues")
     st.text(f"Consistency: {result.store.consistency.status}")
@@ -267,9 +267,9 @@ def main() -> None:
         st.dataframe(
             [
                 {"revision": item.revision, "mode": item.mode,
-                 "coverage": item.decision.coverage_decision, "route": item.decision.route,
-                 "fraud_assessment": item.decision.fraud_assessment_status,
-                 "fraud_score": item.decision.fraud_score if item.decision.fraud_assessment_status == "assessed" else None,
+                 "coverage": item.decision.coverage, "route": item.decision.route,
+                 "fraud_assessment": item.decision.assessment_status,
+                 "fraud_score": item.decision.fraud_score if item.decision.assessment_status == "complete" else None,
                  "eligible_amount_eur": str(item.decision.eligible_amount_eur) if item.decision.eligible_amount_eur is not None else None,
                  "blockers": "; ".join(item.decision.blockers)}
                 for item in st.session_state.vc_history

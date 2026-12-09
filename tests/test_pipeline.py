@@ -53,7 +53,7 @@ def valid_fields():
 
 def test_four_synthetic_outputs_and_letter():
     results = [run_claim(c) for c in load_cases(ROOT)]
-    assert [(r.decision.coverage_decision, r.decision.route) for r in results] == [
+    assert [(r.decision.coverage, r.decision.route) for r in results] == [
         ("covered", "automatic"), ("undetermined", "human_review"),
         ("undetermined", "fraud_review"), ("not_covered", "automatic")]
     assert results[0].decision.eligible_amount_eur == Decimal("1550")
@@ -62,7 +62,7 @@ def test_four_synthetic_outputs_and_letter():
         evidence = next(e for e in result.store.evidences if e.source_type == "contract")
         assert evidence.source_ref == f"synthetic-dataset/policies.json#/{i}"
         assert evidence.attributes["policy_id"] == policies[i]["policy_id"]
-    assert results[1].decision.fraud_assessment_status == "incomplete"
+    assert results[1].decision.assessment_status == "incomplete"
     assert "1550.00 EUR" in render_letter(results[0])
     assert "Non déterminé" in render_letter(results[1])
 

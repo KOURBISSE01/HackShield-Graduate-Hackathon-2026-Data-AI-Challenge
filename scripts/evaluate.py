@@ -42,14 +42,14 @@ def evaluate(output: Path) -> dict:
             for field, value in truth.items():
                 field_count += 1
                 field_matches += extracted.get(attachment.sha256, {}).get(field) == value
-        rows.append({"claim_id": claim.claim_id, "coverage": decision.coverage_decision,
+        rows.append({"claim_id": claim.claim_id, "coverage": decision.coverage,
                      "route": decision.route, "eligible_amount_eur": str(decision.eligible_amount_eur) if decision.eligible_amount_eur is not None else None,
-                     "coverage_correct": decision.coverage_decision == label["coverage_decision"],
+                     "coverage_correct": decision.coverage == label["coverage_decision"],
                      "route_correct": decision.route == label["route"],
-                     "required_clauses_present": set(label["required_citations"]) <= set(decision.clause_citations),
-                     "evidence_citations_valid": all(i in evidence_ids for i in decision.evidence_citations),
+                     "required_clauses_present": set(label["required_citations"]) <= set(decision.cited_clauses),
+                     "cited_evidence_ids_valid": all(i in evidence_ids for i in decision.cited_evidence_ids),
                      "fraud_score": decision.fraud_score,
-                     "fraud_assessment_status": decision.fraud_assessment_status,
+                     "assessment_status": decision.assessment_status,
                      "elapsed_seconds": result.elapsed_seconds})
     n = len(rows)
     summary = {"protocol": "Four public development cases; deterministic local extraction; no API calls. Not held-out evaluation.",
@@ -57,7 +57,7 @@ def evaluate(output: Path) -> dict:
                "routing_accuracy": sum(r["route_correct"] for r in rows) / n,
                "review_rate": sum(r["route"] != "automatic" for r in rows) / n,
                "all_required_clauses_present": all(r["required_clauses_present"] for r in rows),
-               "all_evidence_citations_resolve": all(r["evidence_citations_valid"] for r in rows),
+               "all_cited_evidence_ids_resolve": all(r["cited_evidence_ids_valid"] for r in rows),
                "source_grounding": {"verified_claims": verified_claims, "claim_count": n,
                                     "method": "Resolve retained JSON pointers and document lines, quotes and values before decision; not authenticity or legal-semantic validation"},
                "route_confusion_matrix": confusion,
@@ -76,6 +76,8 @@ def evaluate(output: Path) -> dict:
                "confidence_note": "Fixed rule confidence and heuristic fraud scores are not calibrated probabilities",
                "cases": rows}
     (output / "evaluation.json").write_text(json.dumps(summary, indent=2))
+    example = run_claim(load_cases(ROOT / "data")[0], "local")
+    (output / "example-decision.json").write_text(example.model_dump_json(indent=2))
     return summary
 
 

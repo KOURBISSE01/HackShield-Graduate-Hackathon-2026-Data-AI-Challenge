@@ -12,9 +12,9 @@ if __name__ == "__main__":
     directory.mkdir(exist_ok=True)
     output = directory / "live-smoke.json"
     output.write_text(result.model_dump_json(indent=2))
-    summary = {"coverage": result.decision.coverage_decision, "route": result.decision.route,
+    summary = {"coverage": result.decision.coverage, "route": result.decision.route,
                "issues": [i.code for i in result.issues], "usage": result.usage,
                "elapsed_seconds": result.elapsed_seconds,
                "live_success": bool(result.usage) and all(u["status"] == "completed" for u in result.usage)}
     print(json.dumps(summary, indent=2))
-    raise SystemExit(0 if summary["live_success"] and result.decision.coverage_decision == "covered" else 1)
+    raise SystemExit(0 if summary["live_success"] and result.decision.coverage == "covered" else 1)

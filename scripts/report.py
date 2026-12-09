@@ -45,7 +45,7 @@ def main():
     section("1. Probleme et contribution", "Trier un sinistre automobile avec une justification verifiable : extraction du formulaire et du devis, rapprochement avec la police, signaux de contradictions, couverture et routage separes. Le prototype genere un projet de lettre, jamais une decision contractuelle reelle.")
     section("2. Architecture et workflow", "Intake valide -> formulaire/police structures + texte natif TXT/PDF -> extraction locale ou OpenAI Responses -> verification des valeurs et extraits -> EvidenceStore -> moteur deterministe aveugle aux pieces brutes -> validation exacte de la decision -> Streamlit, JSON et lettre. La selection des clauses C-01..C-05 est deterministe, sans base vectorielle. Les erreurs d'extraction restent explicites et bloquent l'automatisation.")
     section("3. Donnees, sources et licences", "Les quatre dossiers publics, polices et clauses proviennent du kit HackShield : https://github.com/BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge . Le dossier sample-claim est fictif et fourni pour demonstration ; aucune licence externe supplementaire n'est supposee. VehiDE est recommande dans le kit mais n'est pas utilise ici. Aucune image externe ni donnee personnelle reelle n'a ete ajoutee.")
-    section("4. Modeles, algorithmes et technologies", "Python, Pydantic, Decimal, pypdf, OpenAI SDK, Streamlit, pytest, ReportLab. Extraction locale aux libelles connus ; extraction live avec schema strict et extraits controles. Un ecart de montant ou un devis anterieur au sinistre genere un signal heuristique : 0,8 au premier, +0,1 par signal supplementaire, plafond 0,95. Ce n'est pas une probabilite. Un score zero incomplet n'est pas un faible risque etabli. La confiance est une heuristique de qualite/completude, non calibree.")
+    section("4. Modeles, algorithmes et technologies", "Python, Pydantic, Decimal, pypdf, OpenAI SDK, Streamlit, pytest, ReportLab. Extraction locale aux libelles connus ; extraction live avec schema strict et extraits controles. Un ecart de montant ou un devis anterieur au sinistre genere un signal heuristique : 0,45 par contradiction, deux contradictions atteignent 0,9 et orientent vers fraud_review. Ce n'est pas une probabilite. Un score zero incomplet n'est pas un faible risque etabli. La confiance est une heuristique de qualite/completude, non calibree. Les faits de police sont derives des preuves contract verifiees ; absents ou contradictoires, ils bloquent l'automatisation.")
     section("5. Modifications du starter", "Ajout des modeles partages, intake protege, extracteurs TXT/PDF, client Responses borne, moteur de clauses/risque, orchestration de revisions, interface et exports, tests et scripts d'evaluation/rapport. Aucune logique par identifiant de dossier. Le moteur charge les clauses reelles du contrat synthetique. Les originaux et contradictions persistent lors d'un remplacement explicite par SHA-256.")
     section("6. Protocole experimental", evaluation["protocol"] + " Les attentes proviennent de expected-results.json et ne sont pas accessibles au moteur. Chaque dossier est execute une fois pour les mesures. Les tests couvrent entre autres pieces absentes, contradictions, franchise/zero, police expiree, citations invalides, PDF sans texte, perturbation non pertinente, mise a jour pertinente, historique et erreurs API simulees. Aucune validation independante gelee ni jeu de fraude adjudique n'a ete execute : les chiffres ne mesurent pas la generalisation.")
     xml = OUT / "tests.xml"
@@ -65,7 +65,7 @@ def main():
            ["Exactitude routage", f'{evaluation["routing_accuracy"]:.1%}'],
            ["Taux de revue (humaine + fraude)", f'{evaluation["review_rate"]:.1%}'],
            ["Clauses requises toutes presentes", evaluation["all_required_clauses_present"]],
-           ["Citations preuves toutes resolues", evaluation["all_evidence_citations_resolve"]],
+           ["Citations preuves toutes resolues", evaluation["all_cited_evidence_ids_resolve"]],
            ["Latence moyenne locale (s)", f'{evaluation["mean_latency_seconds"]:.6f}'],
            ["P95 local (rang le plus proche, n=4)", f'{evaluation["p95_latency_seconds"]:.6f}'],
            ["Cout API local USD", evaluation["api_cost_usd"]]])
@@ -78,8 +78,9 @@ def main():
     section("8. Verification live et cout", "Un appel reussi prouve l'acces au modele a l'instant du test, pas le solde du compte, ni ses plafonds futurs. Les pannes/refus/quotas des tests pytest sont simules, pas des incidents fournisseur observes. Le budget est par processus et se reinitialise au redemarrage ; les tarifs sont configures explicitement, sans reduction de cache.")
     if live:
         text("Artefact de controle disponible, pas une preuve de succes sur la configuration actuelle. Seuls les appels avec usage retourne et statut completed prouvent une generation. Le catalogue /models ne suffit pas.")
+        coverage = live["decision"].get("coverage") or live["decision"].get("coverage_decision")
         table([["Champ live observe", "Valeur"], ["Mode", live["mode"]],
-               ["Couverture / route", live["decision"]["coverage_decision"] + " / " + live["decision"]["route"]],
+               ["Couverture / route", f"{coverage} / {live['decision']['route']}"],
                ["Latence totale s", live["elapsed_seconds"]],
                ["Codes d'erreur", ", ".join(i["code"] for i in live["issues"])]])
         for usage in live["usage"]:

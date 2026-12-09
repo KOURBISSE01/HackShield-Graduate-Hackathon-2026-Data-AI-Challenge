@@ -70,47 +70,200 @@
     "fraud": {
       "score": 0.9,
       "signals": [
-        "Declared amount EUR 9800 (ev-form-incident) differs from repair estimate EUR 1850 (ev-document-92a028d4da969c13fe7f24b2).",
-        "Repair estimate dated 2026-11-18 (ev-document-92a028d4da969c13fe7f24b2) precedes incident 2026-11-25 (ev-form-incident)."
+        "The declared amount differs from the repair estimate.",
+        "The repair estimate predates the declared incident."
       ],
-      "assessment_status": "assessed"
+      "status": "complete"
     },
     "consistency": {
-      "status": "inconsistent",
-      "issues": [
-        "Declared amount EUR 9800 (ev-form-incident) differs from repair estimate EUR 1850 (ev-document-92a028d4da969c13fe7f24b2).",
-        "Repair estimate dated 2026-11-18 (ev-document-92a028d4da969c13fe7f24b2) precedes incident 2026-11-25 (ev-form-incident)."
-      ]
+      "status": "consistent",
+      "issues": []
+    },
+    "sources": {
+      "synthetic-dataset/claims.json#/2": "{\"attachments\":[\"../sample-claim/damage-left-side.svg\",\"../sample-claim/repair-estimate.txt\"],\"claim_id\":\"CLM-SYN-003\",\"estimated_amount_eur\":9800,\"incident\":{\"date\":\"2026-11-25\",\"description\":\"Major damage reported after an alleged overnight incident.\",\"type\":\"collision\"},\"policy_id\":\"POL-SYN-AUTO-003\",\"reported_by\":\"policyholder\"}",
+      "synthetic-dataset/policies.json#/2": "{\"coverage\":[\"collision_damage\"],\"deductible_eur\":750,\"effective_from\":\"2026-06-01\",\"effective_to\":\"2026-12-31\",\"policy_id\":\"POL-SYN-AUTO-003\",\"product\":\"auto-standard\"}",
+      "repair-estimate.txt#L4-L6": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche"
     }
   },
   "decision": {
     "claim_id": "CLM-SYN-003",
-    "coverage_decision": "undetermined",
+    "coverage": "undetermined",
     "route": "fraud_review",
+    "fraud_risk": "high",
     "fraud_score": 0.9,
-    "fraud_assessment_status": "assessed",
+    "assessment_status": "complete",
     "fraud_signals": [
-      "Declared amount EUR 9800 (ev-form-incident) differs from repair estimate EUR 1850 (ev-document-92a028d4da969c13fe7f24b2).",
-      "Repair estimate dated 2026-11-18 (ev-document-92a028d4da969c13fe7f24b2) precedes incident 2026-11-25 (ev-form-incident)."
+      "The declared amount differs from the repair estimate.",
+      "The repair estimate predates the declared incident."
     ],
-    "eligible_amount_eur": null,
-    "evidence_citations": [
+    "confidence": 1.0,
+    "citations": [
+      "ev-form-incident",
+      "ev-policy-facts",
+      "ev-document-92a028d4da969c13fe7f24b2",
+      "C-01",
+      "C-04"
+    ],
+    "cited_evidence_ids": [
       "ev-form-incident",
       "ev-policy-facts",
       "ev-document-92a028d4da969c13fe7f24b2"
     ],
-    "clause_citations": [
+    "cited_clauses": [
       "C-01",
       "C-04"
     ],
-    "confidence": 0.7,
-    "explanation": "Declared amount EUR 9800 (ev-form-incident) differs from repair estimate EUR 1850 (ev-document-92a028d4da969c13fe7f24b2).\nRepair estimate dated 2026-11-18 (ev-document-92a028d4da969c13fe7f24b2) precedes incident 2026-11-25 (ev-form-incident).\nThese are investigation signals, not proof of fraud.\nSupported contradictions must be resolved by a reviewer.\nC-01: Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\nC-04: Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.\nConfidence is a source/completeness heuristic, not a probability.",
+    "policy_source_ref": "synthetic-dataset/policies.json#/2",
+    "clause_sources": {
+      "C-01": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L3",
+      "C-04": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#L15"
+    },
+    "eligible_amount_eur": null,
+    "conditions": [
+      {
+        "condition_id": "incident_type",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_type is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_date is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "incident_description",
+        "clause_id": null,
+        "status": "established",
+        "reason": "incident_description is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "policy_id",
+        "clause_id": null,
+        "status": "established",
+        "reason": "policy_id is established.",
+        "evidence_ids": [
+          "ev-policy-facts"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "coverage-period",
+        "clause_id": "C-01",
+        "status": "established",
+        "reason": "The incident is within the policy period.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "covered-event",
+        "clause_id": "C-01",
+        "status": "established",
+        "reason": "The policy includes collision damage.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "declared_amount_eur",
+        "clause_id": null,
+        "status": "established",
+        "reason": "declared_amount_eur is established.",
+        "evidence_ids": [
+          "ev-form-incident"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "estimate_amount_eur",
+        "clause_id": null,
+        "status": "established",
+        "reason": "estimate_amount_eur is established.",
+        "evidence_ids": [
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "estimate_date",
+        "clause_id": null,
+        "status": "established",
+        "reason": "estimate_date is established.",
+        "evidence_ids": [
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": false,
+        "evidence_request": null
+      },
+      {
+        "condition_id": "amount-mismatch",
+        "clause_id": "C-04",
+        "status": "conflicting",
+        "reason": "The declared amount differs from the repair estimate.",
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": true,
+        "evidence_request": "Provide verified corrections resolving the conflicting dates, amounts, or event facts."
+      },
+      {
+        "condition_id": "estimate-predates-incident",
+        "clause_id": "C-04",
+        "status": "conflicting",
+        "reason": "The repair estimate predates the declared incident.",
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-document-92a028d4da969c13fe7f24b2"
+        ],
+        "blocking": true,
+        "evidence_request": "Provide verified corrections resolving the conflicting dates, amounts, or event facts."
+      },
+      {
+        "condition_id": "risk-review",
+        "clause_id": "C-04",
+        "status": "conflicting",
+        "reason": "Supported risk signals require human investigation.",
+        "evidence_ids": [],
+        "blocking": true,
+        "evidence_request": "Request human verification of the cited risk signals."
+      }
+    ],
     "blockers": [
-      "Supported contradictions must be resolved by a reviewer."
+      "The declared amount differs from the repair estimate.",
+      "The repair estimate predates the declared incident.",
+      "Supported risk signals require human investigation."
     ],
-    "next_evidence_requests": [
-      "Provide verified incident dates and itemized repair estimates reconciling the cited contradictions."
+    "evidence_requests": [
+      "Provide verified corrections resolving the conflicting dates, amounts, or event facts.",
+      "Request human verification of the cited risk signals."
     ],
+    "next_evidence_request": "Provide verified corrections resolving the conflicting dates, amounts, or event facts.",
+    "explanation": "Supported risk signals require investigation, not an accusation or proof of fraud. No automatic coverage decision.",
     "needs_human_review": true
   },
   "issues": [
@@ -123,7 +276,7 @@
   ],
   "mode": "local",
   "usage": [],
-  "elapsed_seconds": 0.000783702000262565,
+  "elapsed_seconds": 0.003490433002298232,
   "revision": 1,
   "history": []
 }

@@ -42,7 +42,7 @@ def test_fixture_decision_sources_and_downloads(case_id, coverage, route, requir
     assert metrics["Coverage"] == coverage
     assert metrics["Route"] == route
     result = app.session_state["vc_result"]
-    assert required_clauses <= set(result.decision.clause_citations)
+    assert required_clauses <= set(result.decision.cited_clauses)
     assert result.store.evidences
     assert all(evidence.source_ref for evidence in result.store.evidences)
     rendered_text = "\n".join(element.value for element in app.text)
@@ -55,11 +55,11 @@ def test_fixture_decision_sources_and_downloads(case_id, coverage, route, requir
     if case_id == "CLM-SYN-002":
         assert metrics["Fraud signal score"] == "Unknown"
         assert result.decision.blockers
-        assert result.decision.next_evidence_requests
+        assert result.decision.evidence_requests
     if case_id == "CLM-SYN-003":
         assert result.decision.fraud_signals
     exported = json.loads(app.session_state["vc_download_json"])
-    assert exported["decision"]["coverage_decision"] == coverage
+    assert exported["decision"]["coverage"] == coverage
     assert exported["decision"]["route"] == route
     letter = app.session_state["vc_download_letter"]
     assert case_id in letter
