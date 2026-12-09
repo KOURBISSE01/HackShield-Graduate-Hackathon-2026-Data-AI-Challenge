@@ -197,6 +197,17 @@ def test_amount_mismatch_and_predating_estimate_reach_fraud_review(clauses):
     assert "C-04" in decision.cited_clauses
 
 
+def test_sourced_damage_conflict_reaches_fraud_review(clauses):
+    """A sourced damage observation contradicting the event is a risk signal, not an approval."""
+    data = build_fixture_store(0).model_dump()
+    form = next(item for item in data["evidences"] if item["source_type"] == "form")
+    form["attributes"]["damage_consistent"] = False
+    decision = decide(EvidenceStore.model_validate(data), clauses)
+    assert (decision.coverage, decision.route) == ("undetermined", "fraud_review")
+    assert (decision.fraud_risk, decision.fraud_score) == ("high", 0.85)
+    assert any("damage" in signal.lower() for signal in decision.fraud_signals)
+
+
 def test_low_confidence_or_form_as_repair_document_requires_review(clauses):
     data = build_fixture_store(0).model_dump()
     data["evidences"][0]["confidence"] = 0.2

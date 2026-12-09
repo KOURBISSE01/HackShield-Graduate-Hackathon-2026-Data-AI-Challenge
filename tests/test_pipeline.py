@@ -140,6 +140,31 @@ def test_invalid_replacement_and_cross_claim_history():
         run_claim(claim(1), previous=run_claim(claim()))
 
 
+def test_replacement_cycle_and_branching_are_rejected():
+    c = claim()
+    first = make_attachment("first.txt", b"Montant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n")
+    second = make_attachment("second.txt", b"Montant total TTC: 1850 EUR\nDate du devis: 2026-11-19\n",
+                             replaces=first.sha256)
+    loop = make_attachment("loop.txt", b"Montant total TTC: 1850 EUR\nDate du devis: 2026-11-20\n",
+                           replaces=second.sha256)
+    loop.sha256 = first.sha256
+    c.attachments.extend([first, second, loop])
+    with pytest.raises(ValueError, match="cycle"):
+        run_claim(c)
+
+    c = claim()
+    original = make_attachment("original.txt", b"Montant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n")
+    c.attachments.extend([
+        original,
+        make_attachment("left.txt", b"Montant total TTC: 1850 EUR\nDate du devis: 2026-11-19\n",
+                        replaces=original.sha256),
+        make_attachment("right.txt", b"Montant total TTC: 1850 EUR\nDate du devis: 2026-11-20\n",
+                        replaces=original.sha256),
+    ])
+    with pytest.raises(ValueError, match="Only one replacement per original"):
+        run_claim(c)
+
+
 def test_native_pdf_and_unreadable_pdf():
     buf = BytesIO()
     canvas = Canvas(buf)
