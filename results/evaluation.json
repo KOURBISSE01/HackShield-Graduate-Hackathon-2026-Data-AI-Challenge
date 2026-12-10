@@ -38,8 +38,8 @@
     "unique_labeled_documents": 1,
     "protocol": "Manual annotation of supplied repair-estimate.txt; reused across public development claims, not independent samples."
   },
-  "mean_latency_seconds": 0.002078220752082416,
-  "p95_latency_seconds": 0.0036575410013028886,
+  "mean_latency_seconds": 0.0024515250006516,
+  "p95_latency_seconds": 0.003939399997761939,
   "p95_method": "nearest rank; n=4 is too small for a reliable tail estimate",
   "api_cost_usd": "0",
   "api_live_verified": false,
@@ -58,7 +58,7 @@
       "cited_evidence_ids_valid": true,
       "fraud_score": 0.0,
       "assessment_status": "complete",
-      "elapsed_seconds": 0.0036575410013028886
+      "elapsed_seconds": 0.003939399997761939
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -71,7 +71,7 @@
       "cited_evidence_ids_valid": true,
       "fraud_score": 0.0,
       "assessment_status": "incomplete",
-      "elapsed_seconds": 0.0011631660017883405
+      "elapsed_seconds": 0.0017799000052036718
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -84,7 +84,7 @@
       "cited_evidence_ids_valid": true,
       "fraud_score": 0.9,
       "assessment_status": "complete",
-      "elapsed_seconds": 0.0016013810018193908
+      "elapsed_seconds": 0.0020035999987157993
     },
     {
       "claim_id": "CLM-SYN-004",
@@ -97,7 +97,7 @@
       "cited_evidence_ids_valid": true,
       "fraud_score": 0.0,
       "assessment_status": "complete",
-      "elapsed_seconds": 0.0018907950034190435
+      "elapsed_seconds": 0.0020832000009249896
     }
   ]
 }

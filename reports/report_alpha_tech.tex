@@ -84,7 +84,7 @@ Email & \texttt{aymane.kourbisse-etu@etu.univh2c.ma} \\
 \toprule
 \textbf{Dépôt GitHub} & \small\href{https://github.com/KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}{KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge} \\
 \textbf{Branche} & \texttt{BRANCH\_Alpha-Tech} \\
-\textbf{Commit} & \texttt{81087db} \\
+\textbf{Base du code} & \texttt{1f402e7} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -110,13 +110,13 @@ Le traitement manuel d'un dossier automobile nécessite de croiser plusieurs sou
 \begin{itemize}
     \item \textbf{Deux modalités traitées} : formulaire JSON structuré + document TXT/PDF natif
     \item \textbf{Extraction déterministe locale} : parsing direct des champs connus
-    \item \textbf{Extraction live optionnelle} : OpenAI Responses API avec schéma strict
+    \item \textbf{Extraction live optionnelle} : API compatible OpenAI Responses ou Chat Completions avec schéma strict
     \item \textbf{Moteur de décision aveugle} : reçoit uniquement les preuves structurées validées
     \item \textbf{Détection de contradictions} : montants et dates incohérentes
     \item \textbf{Score de fraude heuristique} : 0,45 par contradiction, 0,9 → fraud\_review
     \item \textbf{Routage intelligent} : automatic / human\_review / fraud\_review
     \item \textbf{Réévaluation} : ajout/remplacement de documents avec historique préservé
-    \item \textbf{Interface Streamlit} : sélection de cas, upload, affichage résultats, export JSON/PDF
+    \item \textbf{Interface Streamlit} : sélection de cas, upload, affichage résultats, export JSON/lettre TXT
 \end{itemize}
 
 \subsection{Limitations connues}
@@ -159,7 +159,7 @@ Le moteur ne voit que l'EvidenceStore validé ; les pièces brutes restent hors 
 \textbf{Module} & \textbf{Responsabilité} \\
 \midrule
 \texttt{src/intake.py} & Validation entrées, limites, lookup police \\
-\texttt{src/extraction.py} & Parsing local TXT/PDF + client Responses API \\
+\texttt{src/extraction.py} & Parsing local TXT/PDF + API compatible OpenAI \\
 \texttt{src/models.py} & Evidence, EvidenceStore, Decision (Pydantic) \\
 \texttt{src/policy.py} & Registre de clauses du contrat markdown \\
 \texttt{src/decision.py} & Moteur déterministe, conditions, routage \\
@@ -197,7 +197,7 @@ Les données synthétiques sont fournies pour démonstration et développement. 
 
 \subsection{VehiDE}
 
-Le dataset VehiDE (images de dommages automobiles) est recommandé dans le kit mais \textbf{n'a pas été téléchargé ni utilisé} dans ce prototype. Aucune analyse d'image n'est implémentée. Les fichiers SVG du dossier de démonstration sont affichés mais non analysés.
+Le dataset VehiDE (images de dommages automobiles) est recommandé dans le kit mais \textbf{n'a pas été téléchargé ni utilisé} dans ce prototype. Aucune analyse d'image n'est implémentée. Les fichiers SVG du dossier de démonstration sont conservés mais non analysés.
 
 \section{Modèles, algorithmes et technologies}
 
@@ -208,17 +208,17 @@ Le dataset VehiDE (images de dommages automobiles) est recommandé dans le kit m
     \item \textbf{Modèles de données} : Pydantic (validation stricte, sérialisation JSON)
     \item \textbf{Arithmétique exacte} : \texttt{decimal.Decimal} pour les montants
     \item \textbf{Parsing PDF} : \texttt{pypdf} (extraction texte natif, sans OCR)
-    \item \textbf{API externe} : OpenAI SDK (Responses API, schéma structuré)
+    \item \textbf{API externe} : OpenAI SDK (Responses ou Chat Completions, schéma structuré)
     \item \textbf{Interface} : Streamlit (sélection cas, upload, affichage)
-    \item \textbf{Tests} : pytest (130 tests unitaires et intégration)
-    \item \textbf{Génération PDF} : ReportLab (lettres de décision)
+    \item \textbf{Tests} : pytest (résultat complet dans \texttt{results/tests.xml})
+    \item \textbf{Génération PDF} : ReportLab (rapport de synthèse local, pas les lettres)
 \end{itemize}
 
 \subsection{Extraction documentaire}
 
-\textbf{Mode local :} parsing direct des libellés connus (\texttt{Montant total TTC}, \texttt{Date du devis}). Résultat déterministe, aucun appel API, latence inférieure à 10 ms.
+\textbf{Mode local :} parsing direct des libellés connus (\texttt{Montant total TTC}, \texttt{Date du devis}). Résultat déterministe, aucun appel API ; les durées observées sont enregistrées dans \texttt{results/evaluation.json}, sans garantie de latence.
 
-\textbf{Mode live (optionnel) :} OpenAI Responses API avec schéma JSON strict demandant date, montant et citation exacte du texte source. Timeout 30s, 2 retries, budget applicatif vérifié avant envoi. Le texte PDF extrait est transmis ; aucun contenu sensible ne doit être utilisé en production.
+\textbf{Mode live (optionnel) :} API compatible OpenAI Responses ou Chat Completions avec schéma JSON strict demandant date, montant et citations exactes des sources. L'exemple fourni configure un timeout de 30 s et 0 retry ; ces réglages sont configurables. Le budget applicatif est vérifié avant envoi. Le texte extrait est transmis au fournisseur configuré ; utiliser uniquement des documents synthétiques ou autorisés.
 
 \subsection{Détection de contradictions}
 
@@ -239,7 +239,7 @@ Ces poids sont documentés et \textbf{ne sont pas des probabilités calibrées}.
 
 \subsection{Moteur de décision}
 
-Le moteur (\texttt{src/decision.py}, 426 lignes) est déterministe et déconnecté de l'API. Il charge les clauses réelles du contrat synthétique via regex \texttt{\textasciicircum\#\# Clause (C-\textbackslash d\{2\})} et vérifie :
+Le moteur (\texttt{src/decision.py}) est déterministe et déconnecté de l'API. Il charge les clauses réelles du contrat synthétique via regex \texttt{\textasciicircum\#\# Clause (C-\textbackslash d\{2\})} et vérifie :
 
 \begin{itemize}
     \item Période de couverture (police valide à la date du sinistre)
@@ -266,12 +266,12 @@ Le kit starter fournit les schémas JSON et les consignes d'évaluation. L'impl�
 \begin{itemize}
     \item \textbf{Modèles Pydantic} : \texttt{Evidence}, \texttt{EvidenceStore}, \texttt{Decision}, \texttt{Condition} avec validation stricte
     \item \textbf{Intake protégé} : limites de taille, validation types, lookup police
-    \item \textbf{Extraction locale + live} : parsing TXT/PDF natif + client Responses borné
+    \item \textbf{Extraction locale + live} : parsing TXT/PDF natif + client API borné
     \item \textbf{Registre de clauses} : \texttt{src/policy.py} parse le contrat markdown fourni
-    \item \textbf{Moteur de décision} : 426 lignes, offline, conditions tracées, citations validées
+    \item \textbf{Moteur de décision} : offline, conditions tracées, citations validées
     \item \textbf{Pipeline de réévaluation} : ajout/remplacement pièces, historique, détection cycles
     \item \textbf{Interface Streamlit} : sélection, upload, affichage preuves/décision, export JSON/lettre
-    \item \textbf{130 tests} : unitaires, intégration, edge cases ; 4/4 décisions de référence reproduites sur les cas publics
+    \item \textbf{Tests} : unitaires, intégration, edge cases ; 4/4 décisions de référence reproduites sur les cas publics
     \item \textbf{Scripts d'évaluation} : \texttt{scripts/evaluate.py} (métriques), \texttt{scripts/report.py} (PDF)
 \end{itemize}
 
@@ -291,7 +291,7 @@ Le kit starter fournit les schémas JSON et les consignes d'évaluation. L'impl�
 
 \textbf{Jeu d'évaluation :} 4 cas publics synthétiques (\texttt{data/synthetic-dataset/}) avec labels de référence (\texttt{expected-results.json}). Ces cas sont des \textbf{cas de développement}, pas un jeu de validation indépendant.
 
-\textbf{Extraction :} locale déterministe (aucun appel API), latence inférieure à 10 ms par cas.
+\textbf{Extraction :} locale déterministe (aucun appel API), durée totale mesurée pour chaque cas dans l'artefact d'évaluation.
 
 \textbf{Exécution :} chaque cas traité une fois, résultats dans \texttt{results/CLM-SYN-*.json}.
 
@@ -323,7 +323,7 @@ CLM-SYN-004 & Panne mécanique sans collision & \texttt{not\_covered}, \texttt{a
 
 \subsection{Tests unitaires supplémentaires}
 
-45 tests dans \texttt{tests/test\_decision.py} couvrent :
+46 tests dans \texttt{tests/test\_decision.py} couvrent :
 
 \begin{itemize}
     \item Police expirée → \texttt{not\_covered}
@@ -336,7 +336,7 @@ CLM-SYN-004 & Panne mécanique sans collision & \texttt{not\_covered}, \texttt{a
     \item Échec extraction → \texttt{assessment\_status=incomplete}, \texttt{human\_review}
 \end{itemize}
 
-46 tests décision + 73 tests pipeline + 10 tests UI + 1 test évaluation = \textbf{130 tests au total, 0 échec}.
+Les tests décision, pipeline, UI et évaluation sont exécutés ensemble ; le nombre et les résultats sont enregistrés dans \texttt{results/tests.xml}.
 
 \section{Résultats et évaluation des métriques}
 
@@ -394,14 +394,14 @@ neuf champs ne sont pas neuf documents indépendants.
 
 \textbf{Mode local :}
 \begin{itemize}
-    \item Latence moyenne : 2,1 ms par cas
-    \item P95 : 2,5 ms (n=4 trop petit pour estimation fiable)
+    \item Moyenne et P95 observés : voir \texttt{results/evaluation.json}
+    \item Le P95 porte sur quatre cas seulement : aucune estimation fiable de la latence en production
     \item Coût API : 0 USD
 \end{itemize}
 
 \textbf{Mode live (si activé) :}
 \begin{itemize}
-    \item Latence : 1--5 s par document selon modèle/charge
+    \item Latence : dépend du modèle, du fournisseur et de la charge ; aucune garantie mesurée
     \item Coût estimé : dépend du fournisseur et du modèle configurés
     \item Budget applicatif vérifié avant envoi
 \end{itemize}
@@ -554,33 +554,22 @@ Les cas orientés vers revue humaine présentent soit des preuves manquantes (00
 
 \subsection{Temps de traitement}
 
-\textbf{Mode local (déterministe) :}
-\begin{itemize}
-    \item Intake + validation : moins de 1 ms
-    \item Extraction TXT/PDF : 1--5 ms par document
-    \item Moteur de décision : moins de 1 ms
-    \item \textbf{Total moyen} : 2,1 ms par dossier (1 formulaire + 1 document)
-\end{itemize}
+\textbf{Mode local (déterministe) :} la mesure couvre \texttt{run\_claim}, pas le chargement initial ni l'affichage Streamlit. Les durées par cas, la moyenne et le P95 sont dans \texttt{results/evaluation.json}. Aucun chronométrage séparé des composants n'est établi.
 
-\textbf{Mode live (OpenAI Responses) :}
+\textbf{Mode live (API compatible OpenAI) :}
 \begin{itemize}
-    \item Latence réseau + inférence : 1--5 s par document
-    \item Timeout configuré : 30 s par tentative, 2 retries
-    \item \textbf{Total} : 1--10 s selon charge et modèle
+    \item Le fichier fourni \texttt{results/live-smoke.json} enregistre une extraction Gemini réussie sur le cas 001 : 185 jetons entrée, 114 sortie, environ 1,23 s au total.
+    \item Cet artefact n'est pas horodaté ; il n'atteste ni l'accès actuel ni une validation live des quatre cas.
+    \item L'exemple configure 30 s par tentative, 0 retry ; la latence live n'est pas garantie.
 \end{itemize}
 
 \subsection{Coût estimé}
 
 \textbf{Mode local :} 0 USD (aucun appel API).
 
-\textbf{Mode live (exemple avec tarifs OpenAI gpt-4o) :}
-\begin{itemize}
-    \item Document 2000 tokens : \$0,0025 input + \$0,015 output (150 tokens)
-    \item Coût par dossier : \$0,0025--0,005
-    \item 1000 dossiers : \$2,50--5,00
-\end{itemize}
+\textbf{Mode live :} le coût estimé est calculé avec les jetons entrée/sortie retournés et les prix configurés par million de jetons. Le contrôle Gemini fourni utilise des prix nominaux, pas des tarifs de facturation confirmés : son coût n'est pas une facture. Vérifier les tarifs, quotas gratuits et plafonds du compte fournisseur avant usage live.
 
-\textbf{Note :} les tarifs Xingchi peuvent différer. Le prototype vérifie le budget applicatif configuré avant chaque appel.
+L'application réserve un coût estimé avant chaque tentative. Le budget est partagé uniquement pendant la durée du processus et se réinitialise au redémarrage ; ce n'est pas un plafond de facturation du compte. Aucun coût fixe par dossier ou pour 1000 dossiers n'est établi ici.
 
 \subsection{Limitations du système}
 
@@ -629,6 +618,6 @@ Le prototype VeriClaim démontre un traitement automatisé de sinistres automobi
 
 Les limitations sont clairement documentées : pas d'analyse d'image, pas de ML calibré, 4 cas de développement non représentatifs d'une généralisation. Le moteur reste déterministe et aveugle aux pièces brutes, garantissant la reproductibilité des décisions à partir des seules preuves structurées.
 
-L'architecture modulaire permet d'étendre le système vers vision, OCR, audio, RAG vectoriel et ML de fraude calibré ; les 130 tests couvrent les edge cases. \textbf{Prêt pour démonstration et évaluation finale.}
+Les tests unitaires et d'intégration couvrent les cas limites documentés ; les résultats exécutés sont disponibles dans \texttt{results/tests.xml}. Les extensions vision, OCR, audio et ML calibré ne sont pas implémentées.
 
 \end{document}

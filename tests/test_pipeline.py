@@ -67,6 +67,28 @@ def test_four_synthetic_outputs_and_letter():
     assert "Non déterminé" in render_letter(results[1])
 
 
+@pytest.mark.parametrize("matching_policy", [True, False])
+def test_uploaded_claim_policy_identity_controls_automatic_coverage(matching_policy):
+    raw = json.loads((ROOT / "synthetic-dataset/claims.json").read_text())[0]
+    raw["policy"] = json.loads((ROOT / "synthetic-dataset/policies.json").read_text())[0]
+    if not matching_policy:
+        raw["policy_id"] = "POL-SYN-AUTO-999"
+    raw["attachments"] = ["repair-estimate.txt"]
+    uploaded = from_uploads(raw, [("repair-estimate.txt", (ROOT / "sample-claim/repair-estimate.txt").read_bytes())], ROOT)
+    result = run_claim(uploaded)
+    form = next(e for e in result.store.evidences if e.source_type == "form")
+    assert form.attributes["policy_id"] == raw["policy_id"]
+    assert form.attributes["source_fields"]["policy_id"] == "/policy_id"
+    if matching_policy:
+        assert (result.decision.coverage, result.decision.route) == ("covered", "automatic")
+        assert result.decision.eligible_amount_eur == Decimal("1550")
+    else:
+        assert (result.decision.coverage, result.decision.route) == ("undetermined", "human_review")
+        assert result.decision.eligible_amount_eur is None
+        assert any(c.condition_id == "policy_id" and c.blocking for c in result.decision.conditions)
+        assert result.decision.fraud_risk == "unknown"
+
+
 @pytest.mark.parametrize("name,content", [("../leak.txt", b"x"), ("a.pdf", b"not pdf"),
     ("a.png", b"not png"), ("a.exe", b"binary"), ("a.txt", b"\x00binary"), ("a.txt", b""),
     ("a.txt", b"x" * (MAX_FILE_BYTES + 1))])
@@ -340,6 +362,7 @@ def test_provider_configuration_routes_authenticated_structured_extraction(monke
     from functools import partial
     from openai import OpenAI
     monkeypatch.setattr("src.api.load_dotenv", lambda: None)
+    monkeypatch.setenv("LLM_TRANSPORT", "responses")
     settings = {"LLM_API_KEY": "test-provider-token", "LLM_MODEL": "gpt-6.1-sol",
                 "API_BUDGET_USD": "0.10", "API_INPUT_USD_PER_MILLION": "1",
                 "API_OUTPUT_USD_PER_MILLION": "5", "API_REASONING_EFFORT": "none"}

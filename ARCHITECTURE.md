@@ -7,7 +7,7 @@ Le diagramme de reference ci-dessous reste une cible du kit, pas la description 
 ```text
 Streamlit (fixtures ou uploads)
   -> intake : formulaire, police, pieces validees
-  -> extraction : formulaire/police structures + TXT/PDF natif local ou OpenAI Responses
+  -> extraction : formulaire/police structures + TXT/PDF natif local ou API compatible OpenAI (Responses ou Chat Completions)
   -> validation locale : schema, resolution des pointeurs JSON et valeurs, lignes/extraits des documents retenus
   -> EvidenceStore : coherence et agregation du risque
   -> moteur deterministe : clauses C-01..C-05 et decision a partir des seules preuves

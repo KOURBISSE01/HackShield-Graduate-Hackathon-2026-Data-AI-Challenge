@@ -132,6 +132,8 @@ def _form_mapping(source: dict) -> dict[str, str]:
                else "/incident/estimated_amount_eur"}
     if isinstance(source.get("incident"), dict) and "type" in source["incident"]:
         mapping["incident_type"] = "/incident/type"
+    if "policy_id" in source:
+        mapping["policy_id"] = "/policy_id"
     return mapping
 
 
@@ -248,6 +250,8 @@ def extract_claim(claim: ClaimInput, mode: str = "local", api=None) -> Extractio
                  "description": claim.description}
         if "incident_type" in mapping:
             attrs["incident_type"] = claim.incident_type
+        if "policy_id" in mapping:
+            attrs["policy_id"] = source["policy_id"]
         attrs["source_fields"] = mapping
         form = _evidence("form", claim.claim_source_ref, _json(source), attrs, "form-incident")
         validate_provenance(claim, [form])

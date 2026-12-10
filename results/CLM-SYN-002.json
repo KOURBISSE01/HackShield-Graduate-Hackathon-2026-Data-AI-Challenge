@@ -14,11 +14,13 @@
           "declared_amount": "4200",
           "description": "Front impact at low speed.",
           "incident_type": "collision",
+          "policy_id": "POL-SYN-AUTO-002",
           "source_fields": {
             "incident_date": "/incident/date",
             "description": "/incident/description",
             "declared_amount": "/estimated_amount_eur",
-            "incident_type": "/incident/type"
+            "incident_type": "/incident/type",
+            "policy_id": "/policy_id"
           }
         }
       },
@@ -136,6 +138,7 @@
         "status": "established",
         "reason": "policy_id is established.",
         "evidence_ids": [
+          "ev-form-incident",
           "ev-policy-facts"
         ],
         "blocking": false,
@@ -226,7 +229,7 @@
   ],
   "mode": "local",
   "usage": [],
-  "elapsed_seconds": 0.0011631660017883405,
+  "elapsed_seconds": 0.0017799000052036718,
   "revision": 1,
   "history": []
 }

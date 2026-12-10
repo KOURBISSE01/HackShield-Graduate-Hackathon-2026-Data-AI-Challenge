@@ -14,11 +14,13 @@
           "declared_amount": "3100",
           "description": "Engine failure without a collision.",
           "incident_type": "mechanical_failure",
+          "policy_id": "POL-SYN-AUTO-004",
           "source_fields": {
             "incident_date": "/incident/date",
             "description": "/incident/description",
             "declared_amount": "/estimated_amount_eur",
-            "incident_type": "/incident/type"
+            "incident_type": "/incident/type",
+            "policy_id": "/policy_id"
           }
         }
       },
@@ -48,7 +50,7 @@
         }
       },
       {
-        "evidence_id": "ev-document-92a028d4da969c13fe7f24b2",
+        "evidence_id": "ev-document-490d89f63885bc4236071b50",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#L4-L6",
         "claim": "Montant total TTC: 1850 EUR | Date du devis: 2026-11-18 | Zone: aile avant gauche et portiere avant gauche",
@@ -57,7 +59,7 @@
           "amount_eur": "1850",
           "estimate_date": "2026-11-18",
           "zone": "aile avant gauche et portiere avant gauche",
-          "document_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "document_sha256": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db",
           "replaces": null,
           "source_quotes": {
             "amount_eur": "Montant total TTC: 1850 EUR",
@@ -148,6 +150,7 @@
         "status": "established",
         "reason": "policy_id is established.",
         "evidence_ids": [
+          "ev-form-incident",
           "ev-policy-facts"
         ],
         "blocking": false,
@@ -174,7 +177,7 @@
   "issues": [],
   "mode": "local",
   "usage": [],
-  "elapsed_seconds": 0.0018907950034190435,
+  "elapsed_seconds": 0.0020832000009249896,
   "revision": 1,
   "history": []
 }

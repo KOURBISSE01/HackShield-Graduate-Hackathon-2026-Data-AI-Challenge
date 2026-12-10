@@ -8,7 +8,7 @@ Les emails organisateurs remplacent les anciennes instructions de publication ce
 - Mesures generees : `results/evaluation.json` (routage, extraction annotee, resolution documentaire, erreurs automatiques), sorties par dossier et rapport pytest `results/tests.xml`. Les quatre cas publics et le devis unique reutilise ne constituent pas un jeu independant.
 - Verification fournisseur separee : `results/live-smoke.json`, succes ou echec observable. Une configuration incomplete bloque l'inference avant appel ; un catalogue accessible ne prouve pas une generation reussie. Renseigner les tarifs confirmes et verifier les plafonds du compte avant validation payante.
 - Rapports de remise : `reports/RAPPORT_ALPHA_TECH_FINAL.pdf` (FR) et `reports/RAPPORT_ALPHA_TECH_FINAL_EN.pdf` (EN), sources LaTeX dans `reports/`. `python -m scripts.report` produit un PDF de synthese local non versionne ; il complete les metriques depuis les artefacts, sans inventer de resultat manquant.
-- Table membres/emails : a renseigner par l'equipe pour remise privee ; informations non fournies, pas d'identites inventees dans le PDF.
+- Table membres/emails : présente dans les rapports et `reports/README.md` ; l'équipe doit confirmer son exactitude et l'autorisation de publication avant remise.
 - Evaluation independante, repetition de la demo, revue humaine des regles et push : non attestes par ces scripts.
 - L'email indique le 11 decembre a minuit. Confirmer le fuseau et le canal du PDF avec `axahackshield.hackthon@axa.com`.
 
@@ -26,7 +26,7 @@ La checklist originale ci-dessous reste celle de remise ; une implementation loc
 - [ ] evaluation avec protocole et chiffres ;
 - [ ] limites, cout, latence et risques ;
 - [ ] presentation de 5 a 8 minutes ;
-- [ ] aucune donnee personnelle ni secret dans le depot.
+- [ ] aucune donnée client ni secret ; seules les coordonnées d'équipe autorisées peuvent figurer dans les rapports.
 
 ## Format de demonstration
 

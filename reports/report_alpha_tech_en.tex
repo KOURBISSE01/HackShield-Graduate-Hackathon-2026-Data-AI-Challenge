@@ -84,7 +84,7 @@ Email & \texttt{aymane.kourbisse-etu@etu.univh2c.ma} \\
 \toprule
 \textbf{GitHub Repository} & \small\href{https://github.com/KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge}{KOURBISSE01/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge} \\
 \textbf{Branch} & \texttt{BRANCH\_Alpha-Tech} \\
-\textbf{Commit} & \texttt{81087db} \\
+\textbf{Code baseline} & \texttt{1f402e7} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -110,13 +110,13 @@ Manual processing of an automobile claim requires cross-referencing multiple inf
 \begin{itemize}
     \item \textbf{Two modalities processed}: structured JSON form + native TXT/PDF document
     \item \textbf{Deterministic local extraction}: direct parsing of known fields
-    \item \textbf{Optional live extraction}: OpenAI Responses API with strict schema
+    \item \textbf{Optional live extraction}: OpenAI-compatible Responses or Chat Completions API with strict schema
     \item \textbf{Blind decision engine}: receives only validated structured evidence
     \item \textbf{Contradiction detection}: inconsistent amounts and dates
     \item \textbf{Heuristic fraud score}: 0.45 per contradiction, 0.9 → fraud\_review
     \item \textbf{Intelligent routing}: automatic / human\_review / fraud\_review
     \item \textbf{Reassessment}: document addition/replacement with preserved history
-    \item \textbf{Streamlit interface}: case selection, upload, result display, JSON/PDF export
+    \item \textbf{Streamlit interface}: case selection, upload, result display, JSON/TXT-letter export
 \end{itemize}
 
 \subsection{Known Limitations}
@@ -159,7 +159,7 @@ The engine sees only the validated EvidenceStore; raw attachments remain outside
 \textbf{Module} & \textbf{Responsibility} \\
 \midrule
 \texttt{src/intake.py} & Input validation, limits, policy lookup \\
-\texttt{src/extraction.py} & Local TXT/PDF parsing + Responses API client \\
+\texttt{src/extraction.py} & Local TXT/PDF parsing + OpenAI-compatible API \\
 \texttt{src/models.py} & Evidence, EvidenceStore, Decision (Pydantic) \\
 \texttt{src/policy.py} & Clause registry from markdown contract \\
 \texttt{src/decision.py} & Deterministic engine, conditions, routing \\
@@ -197,7 +197,7 @@ Synthetic data is provided for demonstration and development. No real personal d
 
 \subsection{VehiDE}
 
-The VehiDE dataset (automobile damage images) is recommended in the kit but \textbf{was not downloaded or used} in this prototype. No image analysis is implemented. SVG files from the demo case are displayed but not analyzed.
+The VehiDE dataset (automobile damage images) is recommended in the kit but \textbf{was not downloaded or used} in this prototype. No image analysis is implemented. SVG files from the demo case are retained but not analyzed.
 
 \section{Models, Algorithms, and Technologies}
 
@@ -208,17 +208,17 @@ The VehiDE dataset (automobile damage images) is recommended in the kit but \tex
     \item \textbf{Data models}: Pydantic (strict validation, JSON serialization)
     \item \textbf{Exact arithmetic}: \texttt{decimal.Decimal} for amounts
     \item \textbf{PDF parsing}: \texttt{pypdf} (native text extraction, no OCR)
-    \item \textbf{External API}: OpenAI SDK (Responses API, structured schema)
+    \item \textbf{External API}: OpenAI SDK (Responses or Chat Completions, structured schema)
     \item \textbf{Interface}: Streamlit (case selection, upload, display)
-    \item \textbf{Tests}: pytest (130 unit and integration tests)
-    \item \textbf{PDF generation}: ReportLab (decision letters)
+    \item \textbf{Tests}: pytest (complete result in \texttt{results/tests.xml})
+    \item \textbf{PDF generation}: ReportLab (local summary report, not decision letters)
 \end{itemize}
 
 \subsection{Document Extraction}
 
-\textbf{Local mode:} direct parsing of known labels (\texttt{Montant total TTC}, \texttt{Date du devis}). Deterministic result, no API calls, latency under 10 ms.
+\textbf{Local mode:} direct parsing of known labels (\texttt{Montant total TTC}, \texttt{Date du devis}). Deterministic result, no API calls; observed durations are recorded in \texttt{results/evaluation.json}, without a latency guarantee.
 
-\textbf{Live mode (optional):} OpenAI Responses API with strict JSON schema requesting date, amount, and exact source text citation. 30s timeout, 2 retries, application budget verified before sending. Extracted PDF text is transmitted; no sensitive content should be used in production.
+\textbf{Live mode (optional):} OpenAI-compatible Responses or Chat Completions API with strict JSON schema requesting date, amount, and exact source citations. The shipped example sets a 30 s timeout and 0 retries; settings are configurable. Application budget is checked before sending. Extracted document text is transmitted only to the configured provider; use synthetic or authorized documents.
 
 \subsection{Contradiction Detection}
 
@@ -239,7 +239,7 @@ These weights are documented and \textbf{are not calibrated probabilities}. A sc
 
 \subsection{Decision Engine}
 
-The engine (\texttt{src/decision.py}, 426 lines) is deterministic and disconnected from the API. It loads actual clauses from the synthetic contract via regex \texttt{\textasciicircum\#\# Clause (C-\textbackslash d\{2\})} and verifies:
+The engine (\texttt{src/decision.py}) is deterministic and disconnected from the API. It loads actual clauses from the synthetic contract via regex \texttt{\textasciicircum\#\# Clause (C-\textbackslash d\{2\})} and verifies:
 
 \begin{itemize}
     \item Coverage period (policy valid at incident date)
@@ -266,12 +266,12 @@ The starter kit provides JSON schemas and evaluation guidelines. The Alpha Tech 
 \begin{itemize}
     \item \textbf{Pydantic models}: \texttt{Evidence}, \texttt{EvidenceStore}, \texttt{Decision}, \texttt{Condition} with strict validation
     \item \textbf{Protected intake}: size limits, type validation, policy lookup
-    \item \textbf{Local + live extraction}: native TXT/PDF parsing + bounded Responses client
+    \item \textbf{Local + live extraction}: native TXT/PDF parsing + bounded API client
     \item \textbf{Clause registry}: \texttt{src/policy.py} parses provided markdown contract
-    \item \textbf{Decision engine}: 426 lines, offline, traced conditions, validated citations
+    \item \textbf{Decision engine}: offline, traced conditions, validated citations
     \item \textbf{Reassessment pipeline}: document addition/replacement, history, cycle detection
     \item \textbf{Streamlit interface}: selection, upload, evidence/decision display, JSON/letter export
-    \item \textbf{130 tests}: unit, integration, edge cases; 4/4 reference decisions matched on the public cases
+    \item \textbf{Tests}: unit, integration, edge cases; 4/4 reference decisions matched on the public cases
     \item \textbf{Evaluation scripts}: \texttt{scripts/evaluate.py} (metrics), \texttt{scripts/report.py} (PDF)
 \end{itemize}
 
@@ -291,7 +291,7 @@ The starter kit provides JSON schemas and evaluation guidelines. The Alpha Tech 
 
 \textbf{Evaluation set:} 4 public synthetic cases (\texttt{data/synthetic-dataset/}) with reference labels (\texttt{expected-results.json}). These cases are \textbf{development cases}, not an independent validation set.
 
-\textbf{Extraction:} deterministic local (no API calls), latency under 10 ms per case.
+\textbf{Extraction:} deterministic local (no API calls), with total processing duration measured per case in the evaluation artifact.
 
 \textbf{Execution:} each case processed once, results in \texttt{results/CLM-SYN-*.json}.
 
@@ -323,7 +323,7 @@ CLM-SYN-004 & Mechanical failure without collision & \texttt{not\_covered}, \tex
 
 \subsection{Additional Unit Tests}
 
-45 tests in \texttt{tests/test\_decision.py} cover:
+46 tests in \texttt{tests/test\_decision.py} cover:
 
 \begin{itemize}
     \item Expired policy → \texttt{not\_covered}
@@ -336,7 +336,7 @@ CLM-SYN-004 & Mechanical failure without collision & \texttt{not\_covered}, \tex
     \item Extraction failure → \texttt{assessment\_status=incomplete}, \texttt{human\_review}
 \end{itemize}
 
-46 decision tests + 73 pipeline tests + 10 UI tests + 1 evaluation test = \textbf{130 total tests, 0 failures}.
+Decision, pipeline, UI and evaluation tests run together; counts and results are recorded in \texttt{results/tests.xml}.
 
 \section{Results and Metric Evaluation}
 
@@ -393,14 +393,14 @@ one document (the estimate) reused across cases, so nine fields is not nine inde
 
 \textbf{Local mode:}
 \begin{itemize}
-    \item Mean latency: 2.1 ms per case
-    \item P95: 2.5 ms (n=4 too small for reliable estimate)
+    \item Observed mean and P95: see \texttt{results/evaluation.json}
+    \item P95 covers only four cases: no reliable production tail-latency estimate
     \item API cost: 0 USD
 \end{itemize}
 
 \textbf{Live mode (if enabled):}
 \begin{itemize}
-    \item Latency: 1--5 s per document depending on model/load
+    \item Latency: depends on model, provider and load; no measured guarantee
     \item Estimated cost: depends on configured provider and model
     \item Application budget verified before sending
 \end{itemize}
@@ -553,33 +553,22 @@ Cases routed to human review present either missing evidence (002) or material c
 
 \subsection{Processing Time}
 
-\textbf{Local mode (deterministic):}
-\begin{itemize}
-    \item Intake + validation: under 1 ms
-    \item TXT/PDF extraction: 1--5 ms per document
-    \item Decision engine: under 1 ms
-    \item \textbf{Total mean}: 2.1 ms per claim (1 form + 1 document)
-\end{itemize}
+\textbf{Local mode (deterministic):} measurements cover \texttt{run\_claim}, not initial loading or Streamlit rendering. Per-case durations, mean and P95 are in \texttt{results/evaluation.json}. Separate component timings have not been established.
 
-\textbf{Live mode (OpenAI Responses):}
+\textbf{Live mode (OpenAI-compatible API):}
 \begin{itemize}
-    \item Network latency + inference: 1--5 s per document
-    \item Configured timeout: 30 s per attempt, 2 retries
-    \item \textbf{Total}: 1--10 s depending on load and model
+    \item The supplied \texttt{results/live-smoke.json} records a successful Gemini case 001 extraction: 185 input tokens, 114 output tokens, about 1.23 s total.
+    \item The artifact has no timestamp; it does not establish current access or four-case live validation.
+    \item The example configuration uses 30 s per attempt, 0 retries; live latency is not guaranteed.
 \end{itemize}
 
 \subsection{Estimated Cost}
 
 \textbf{Local mode:} 0 USD (no API calls).
 
-\textbf{Live mode (example with OpenAI gpt-4o rates):}
-\begin{itemize}
-    \item Document 2000 tokens: \$0.0025 input + \$0.015 output (150 tokens)
-    \item Cost per claim: \$0.0025--0.005
-    \item 1000 claims: \$2.50--5.00
-\end{itemize}
+\textbf{Live mode:} estimated cost is computed from returned input/output token usage and the configured per-million-token prices. The supplied Gemini smoke result used nominal prices, not confirmed billing rates, so its cost is not an invoice. Confirm provider prices, free quotas and account spending limits before live use.
 
-\textbf{Note:} Xingchi rates may differ. The prototype verifies configured application budget before each call.
+The application reserves estimated cost before each attempt. Its budget is shared only for the process lifetime and resets on restart; it is not an account billing cap. No fixed per-claim or 1000-claim cost is established here.
 
 \subsection{System Limitations}
 
@@ -627,7 +616,7 @@ The VeriClaim prototype demonstrates automated automobile claim processing with 
 
 Limitations are clearly documented: no image analysis, no calibrated ML, 4 development cases not representative of generalization. The engine remains deterministic and blind to raw attachments, guaranteeing decision reproducibility from structured evidence alone.
 
-The modular architecture allows extending the system toward vision, OCR, audio, vector RAG, and calibrated fraud ML. The 130 unit and integration tests cover edge cases and ensure decision engine stability.
+Unit and integration tests cover documented edge cases; executed results are available in \texttt{results/tests.xml}. Vision, OCR, audio and calibrated ML extensions are not implemented.
 
 \textbf{Ready for demonstration and final evaluation.}
 

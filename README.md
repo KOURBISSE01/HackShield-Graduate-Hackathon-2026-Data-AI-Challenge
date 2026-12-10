@@ -1,6 +1,6 @@
 # VeriClaim - Alpha Tech
 
-Prototype de tri de sinistres automobiles : formulaire JSON + devis TXT/PDF natif + police synthétique. Deux modes explicites : extraction locale déterministe, ou extraction documentaire réelle par OpenAI Responses. Le moteur de décision ne reçoit que les preuves structurées. Aucun résultat ne constitue une décision réelle d’assurance.
+Prototype de tri de sinistres automobiles : formulaire JSON + devis TXT/PDF natif + police synthétique. Deux modes explicites : extraction locale déterministe, ou extraction documentaire réelle par API compatible OpenAI (Responses ou Chat Completions). Le moteur de décision ne reçoit que les preuves structurées. Aucun résultat ne constitue une décision réelle d'assurance.
 
 ## Installation et lancement
 
@@ -12,10 +12,12 @@ python -m venv .venv
 python -m pip install -e '.[test]'
 streamlit run app.py --server.address 127.0.0.1
 ```
+Sous Windows PowerShell, activer avec `.\.venv\Scripts\Activate.ps1` à la place de `. .venv/bin/activate`, puis utiliser `python -m streamlit run app.py --server.address 127.0.0.1`.
 
-Dans Streamlit, sélectionner un des quatre dossiers fournis et cliquer **Run assessment**. Les fichiers ne sont pas transmis à OpenAI en mode local. L’interface permet aussi de téléverser un formulaire JSON au format des fichiers `data/synthetic-dataset/claims.json` ou `data/sample-claim/claim.json` ; sélectionner un objet, pas la liste complète. Joindre séparément les documents : leurs chemins JSON ne sont jamais ouverts sur le serveur. Une police embarquée est acceptée ; sinon `policy_id` est recherché dans les polices synthétiques fournies. Dates/garanties manquantes ne sont pas inventées.
 
-## Responses API : OpenAI ou proxy compatible
+Dans Streamlit, sélectionner un des quatre dossiers fournis et cliquer **Run assessment**. Les fichiers ne sont pas transmis au fournisseur en mode local. L’interface permet aussi de téléverser un formulaire JSON au format des fichiers `data/synthetic-dataset/claims.json` ou `data/sample-claim/claim.json` ; sélectionner un objet, pas la liste complète. Joindre séparément les documents : leurs chemins JSON ne sont jamais ouverts sur le serveur. Une police embarquée est acceptée ; sinon `policy_id` est recherché dans les polices synthétiques fournies. Si le formulaire déclare un `policy_id` différent de celui de la police embarquée, la décision est bloquée en revue humaine. Dates/garanties manquantes ne sont pas inventées.
+
+## Extraction live : OpenAI ou proxy compatible
 
 Copier `.env.example` vers `.env`, puis renseigner la clé **uniquement dans ce fichier local**. Ne pas écraser un `.env` existant. Les variables d’environnement ont priorité. Choisir explicitement le mode live dans l’interface. Le serveur charge le fichier `.env` à la racine du dépôt.
 
@@ -31,7 +33,7 @@ La réservation conservatrice par tentative utilise les octets du texte + marge 
 
 Xingchi est un fournisseur tiers : le token et les documents live lui sont transmis. Le TOML fourni est une configuration de client, pas un fichier directement lu par cette application Python. `wire_api=responses` correspond à l'API déjà utilisée ; `review_model`, `web_search`, les fonctions image et les permissions sandbox ne sont pas nécessaires à l'extraction et ne sont pas activés implicitement. Le catalogue `/models` peut vérifier l'authentification et la présence d'un modèle, mais pas garantir son accès en génération ni ses prix.
 
-**État vérifié le 9 décembre 2026 (fournisseur Xingchi).** `GET /models` répond 200 avec `gpt-6.1-sol`, mais `POST /responses` répond `403 client_not_allowed` : ce proxy n'autorise que des clients de programmation identifiés (Codex, Claude Code, Cursor…) et refuse explicitement les scripts, le SDK direct et les clients tiers. Un appel n'aboutit qu'en usurpant un User-Agent de CLI, ce que ce prototype ne fait pas. **Ce fournisseur n'est donc pas exploitable ici** ; toutes les mesures publiées viennent de l'extraction locale déterministe.
+**État vérifié le 9 décembre 2026 (fournisseur Xingchi).** `GET /models` répond 200 avec `gpt-6.1-sol`, mais `POST /responses` répond `403 client_not_allowed` : ce proxy refuse les clients SDK directs. **Ce fournisseur n'est donc pas exploitable ici** sans changement de sa politique ; les métriques de `results/evaluation.json` utilisent uniquement l'extraction locale déterministe. Le contrôle Gemini séparé est décrit ci-dessous.
 
 ### Fournisseurs gratuits (transport `chat`)
 
@@ -55,9 +57,9 @@ API_OUTPUT_USD_PER_MILLION=0.000001
 API_BUDGET_USD=0.01
 ```
 
-Les tarifs doivent être strictement positifs pour que le garde-fou de budget s'active ; sur une offre gratuite, mettre une valeur nominale et garder `API_BUDGET_USD` petit. Ce budget borne le nombre d'appels du processus, il ne lit pas la facturation du compte.
+Les tarifs doivent être strictement positifs pour que le garde-fou de budget s'active. Une valeur nominale sur une offre gratuite n'est ni un tarif confirmé ni un plafond de facturation : les tarifs ci-dessus ne protègent pas contre une facturation réelle. Vérifier le quota gratuit et les plafonds du compte fournisseur ; sur une offre payante, renseigner les tarifs réels du modèle. `API_BUDGET_USD` est un budget estimatif par processus, réinitialisé au redémarrage, pas une limite fixe du nombre d'appels.
 
-**Vérifié le 10 décembre 2026 avec Gemini.** Transport `chat`, modèle `gemini-3.5-flash-lite` : les quatre cas synthétiques reproduisent exactement les décisions attendues (001 covered/automatic 1550 EUR C-01+C-05, 002 human_review C-03, 003 fraud_review 0,90 C-04, 004 not_covered C-02), en 0,6–1,7 s par cas et environ 185/114 jetons entrée/sortie. `gemini-2.5-flash` répond 404 (retiré pour les nouveaux comptes) ; utiliser un modèle listé par `GET /models`. Le prompt exige la ligne source complète avec son libellé, sinon le validateur rejette l'extraction (`extraction_failed`) et route en revue humaine.
+**Enregistrement Gemini fourni par l'équipe.** `results/live-smoke.json` contient un résultat `live` réussi pour le cas 001, transport `chat`, modèle retourné `gemini-3.5-flash-lite`, 185/114 jetons entrée/sortie, environ 1,23 s et montant éligible `1550.00`. Ce fichier n'est pas horodaté et ne prouve ni les quatre cas en live ni l'accès actuel au fournisseur. Les coûts calculés avec des tarifs nominaux ne sont pas une facture. Le prompt exige la ligne source complète avec son libellé ; sinon le validateur rejette l'extraction (`extraction_failed`) et route en revue humaine.
 
 Deux limites à connaître : `chat` dépend du support `json_schema` strict du fournisseur (Groq le garantit sur `gpt-oss-20b`/`120b` ; Gemini l'accepte en mode compatible), et une réponse non conforme est rejetée comme `api_invalid_output` puis orientée en revue humaine — jamais acceptée en silence. Le transport `chat` est couvert par des tests hors ligne et par un test contre un serveur HTTP local ; aucun appel payant n'est effectué par la suite de tests.
 
@@ -70,7 +72,7 @@ Ce contrôle fait un vrai appel sur le premier cas synthétique, écrit `results
 ## Vérification et résultats reproductibles
 
 ```sh
-pytest -q tests/test_decision.py tests/test_pipeline.py tests/test_ui.py --junitxml=results/tests.xml
+python -m pytest -q tests/test_decision.py tests/test_pipeline.py tests/test_ui.py tests/test_evaluate.py --junitxml=results/tests.xml
 python -m scripts.evaluate
 ```
 

@@ -14,7 +14,7 @@ The two PDFs carry the same content; only the language differs. Figures in both 
 
 ## Rebuild
 
-From this directory, three passes each (the table of contents needs the extra pass):
+From this directory, build the figure once and each report twice (for the table of contents):
 
 ```sh
 pdflatex -interaction=nonstopmode architecture_diagram.tex
