@@ -1,4 +1,4 @@
-# VeriClaim — Alpha Tech
+# VeriClaim - Alpha Tech
 
 Prototype de tri de sinistres automobiles : formulaire JSON + devis TXT/PDF natif + police synthétique. Deux modes explicites : extraction locale déterministe, ou extraction documentaire réelle par OpenAI Responses. Le moteur de décision ne reçoit que les preuves structurées. Aucun résultat ne constitue une décision réelle d’assurance.
 
